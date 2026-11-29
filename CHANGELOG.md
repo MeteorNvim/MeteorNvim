@@ -9,7 +9,7 @@ MeteorNvim now works like an IDE out of the box: run, build, test and debug your
 ### Added
 
 - **Project tasks.** `F6` runs, `F7` builds, `F8` tests, `Space p` picks any task. They're also at the top of the right-click menu. Tasks come from a `.meteor.json` in your project, or are detected from `Cargo.toml`, `package.json` (npm, pnpm, yarn, bun), `pyproject.toml`, `go.mod`, `build.zig`, `CMakeLists.txt`, `Makefile`, Maven and Gradle.
-- **`:MeteorSetupProject`** (also on the start screen) creates a new project: pick Rust, JavaScript, Python, Go, Zig, C++ (CMake), C (Make) or an empty folder, give it a name, and it's created with git and its tasks, and opened.
+- **`:MeteorSetupProject`** (also on the start screen) creates a new project: pick Rust, JavaScript, TypeScript, Python, Go, Zig, C++ (CMake), C (Make) or an empty folder, give it a name, and it's created with git and its tasks, and opened.
 - **`:MeteorInit`** adds a `.meteor.json` to an existing project, from a picker of those templates with the detected one first (with completion, through its JSON schema). Neovim asks before trusting a `.meteor.json` it hasn't seen, since its tasks run commands.
 - **Debugger.** nvim-dap with its UI: `F5` start/continue, `F9` breakpoint, `F10`/`F11` step over/into, `Shift+F11` step out, `Shift+F5` stop. Debug configs come from `.meteor.json`, `.vscode/launch.json` or the language's defaults, and `preLaunchTask` builds before debugging.
 - **`:MeteorLanguages`**: pick your languages and install their language server, formatter, debugger and syntax parsers in one go.

@@ -60,6 +60,57 @@ M.kinds = {
         end,
     },
     {
+        -- Node 22.18+ runs .ts files as they are (type stripping): no build step, tsc only checks types
+        id = "typescript", name = "TypeScript (Node.js)", needs = "node", main = "src/index.ts",
+        files = { "package.json", "tsconfig.json", "src/index.ts", ".gitignore", "typescript and @types/node, installed with pnpm or npm" },
+        create = function(dir, name)
+            local pm = vim.fn.executable("pnpm") == 1 and "pnpm" or "npm"
+            local pkg = {
+                name = name:lower():gsub("[^%w%-_.]", "-"),
+                version = "0.1.0",
+                type = "module",
+                scripts = {
+                    dev = "node --watch src/index.ts",
+                    start = "node src/index.ts",
+                    test = "node --test",
+                    -- F7: with noEmit, "building" means checking the types
+                    build = "tsc",
+                },
+            }
+            local tsconfig = {
+                compilerOptions = {
+                    target = "esnext",
+                    module = "nodenext",
+                    strict = true,
+                    noEmit = true,
+                    -- Only syntax Node can strip: no enums, namespaces or parameter properties
+                    erasableSyntaxOnly = true,
+                    verbatimModuleSyntax = true,
+                    allowImportingTsExtensions = true,
+                    types = { "node" },
+                    skipLibCheck = true,
+                },
+                include = { "src" },
+            }
+            write_files(dir, {
+                ["package.json"] = vim.json.encode(pkg, { indent = "  " }),
+                ["tsconfig.json"] = vim.json.encode(tsconfig, { indent = "  " }),
+                ["src/index.ts"] = {
+                    "function greet(name: string): string {",
+                    "  return `Hello from ${name}!`;",
+                    "}",
+                    "",
+                    string.format('console.log(greet("%s"));', name),
+                },
+                [".gitignore"] = "node_modules/\ndist/",
+            })
+            notify("Installing typescript and @types/node with " .. pm .. "…")
+            -- Not fatal: the project runs without them, only `build` (tsc) needs them
+            run({ pm, pm == "pnpm" and "add" or "install", "-D", "typescript", "@types/node" }, dir)
+            return true
+        end,
+    },
+    {
         id = "python", name = "Python", needs = "python3", main = "main.py",
         files = { "pyproject.toml", "main.py", ".gitignore" },
         create = function(dir, name)
