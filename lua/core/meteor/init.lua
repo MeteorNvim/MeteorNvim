@@ -49,6 +49,7 @@ function M.setup()
     map("n", "<leader>p", run(nil), "Pick a project task")
     map("n", "<leader>o", lazy("core.meteor.terminal", "toggle_last_task"), "Show/hide the last task's output")
     map({ "n", "i", "t" }, "<C-t>", lazy("core.meteor.terminal", "toggle"), "Toggle the terminal")
+    map("n", "<leader>sT", lazy("core.meteor.terminal", "toggle_split"), "Toggle a terminal in a split")
     map("n", "<leader>g", lazy("core.meteor.terminal", "lazygit"), "lazygit")
 
     -- Update check, once Neovim is idle

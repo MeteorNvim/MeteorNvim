@@ -5,7 +5,7 @@ local function Terminal()
     return require("toggleterm.terminal").Terminal
 end
 
-local main, lazygit, last_task
+local main, split, lazygit, last_task
 local tasks = {}
 
 --- The task terminal the cursor is in, if any
@@ -22,6 +22,12 @@ function M.toggle()
     if task and task:is_open() then return task:close() end
     main = main or Terminal():new({ direction = "float", hidden = true })
     main:toggle()
+end
+
+--- A terminal in a split at the bottom (Space s T); like the float, it keeps its shell when hidden.
+function M.toggle_split()
+    split = split or Terminal():new({ direction = "horizontal", hidden = true })
+    split:toggle(math.floor(vim.o.lines * 0.3))
 end
 
 --- Show or hide the last task's terminal, without running it again (Space o)
