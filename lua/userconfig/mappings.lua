@@ -40,9 +40,8 @@ M.map('n', '<Leader>c', "<cmd>lua vim.lsp.buf.code_action()<CR>", { noremap = tr
 M.map("n", "<C-B>", "<CMD>:NvimTreeToggle<CR>")
 M.map("i", "<C-B>", "<CMD>:NvimTreeToggle<CR>")
 
--- Terminal
-M.map('n', "<C-t>", "<CMD>:terminal<CR>", { silent = true })
-M.map('i', "<C-t>", "<CMD>:terminal<CR>", { silent = true })
+-- Terminal (Ctrl+T toggles a floating terminal), lazygit (Space g), project tasks (F6/F7/F8, Space p)
+-- and the debugger (F5, F9, F10, F11) are set by MeteorNvim in lua/core/meteor; remap them here if you like.
 
 -- Ctrl+Delete
 M.map("i", "<C-BS>", "<C-w>")

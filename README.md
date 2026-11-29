@@ -39,9 +39,16 @@ git clone https://github.com/MeteorNvim/MeteorNvim ~/.config/nvim
 nvim
 ```
 
-Plugins are installed automatically on first launch. Install language servers with `:Mason`.
+Plugins are installed automatically on first launch. Then:
 
-## Upgrading from an older MeteorNvim
+- `:checkhealth meteor` checks that everything MeteorNvim needs is installed.
+- `:MeteorLanguages` installs the language servers, formatters and debuggers for the languages you pick.
+
+## Updating
+
+MeteorNvim tells you when a new release is out. Run `:MeteorUpdate` to install it (your `lua/userconfig/` and `settings.json` are kept) and `:MeteorChangelog` to see what changed. From a shell: `~/.config/nvim/update.sh`.
+
+## Upgrading from MeteorNvim 1.x
 
 This release moves to the new `nvim-treesitter` (`main` branch) and to the `mason-org` plugins, so a clean plugin reinstall is recommended:
 
@@ -61,6 +68,9 @@ What changes for you:
 - `update.sh` now backs up `lua/core`, `lua/plugins` and `init.lua` to `.meteor-backup/` before updating, and never touches `lua/userconfig/` or `settings.json`.
 
 ## Key Features
+
+### 🛠️ Run, build, test and debug
+`F6`, `F7` and `F8` run your project's tasks, detected from `Cargo.toml`, `package.json`, `go.mod`, `CMakeLists.txt` and more, or set in a `.meteor.json` (`:MeteorInit`). `F5` starts the debugger, with breakpoints, stepping and a variables panel.
 
 ### 🌟 LSP-based Autocompletion (Language Server Protocol)
 MeteorNvim incorporates a powerful autocompletion system based on LSP, providing intelligent suggestions and enhancing your workflow.

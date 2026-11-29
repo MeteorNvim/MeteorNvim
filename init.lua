@@ -1,5 +1,8 @@
 require("core.options")
+-- MeteorNvim commands and keymaps first, so lua/userconfig can override them
+require("core.meteor").setup()
 require("userconfig")
+require("core.meteor").context_menu()
 require("core.lazy")
 
 local json = require("core.utils.json")
