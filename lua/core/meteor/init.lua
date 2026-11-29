@@ -47,6 +47,7 @@ function M.setup()
     map("n", "<F7>", run("build"), "Build the project")
     map("n", "<F8>", run("test"), "Test the project")
     map("n", "<leader>p", run(nil), "Pick a project task")
+    map("n", "<leader>o", lazy("core.meteor.terminal", "toggle_last_task"), "Show/hide the last task's output")
     map({ "n", "i", "t" }, "<C-t>", lazy("core.meteor.terminal", "toggle"), "Toggle the terminal")
     map("n", "<leader>g", lazy("core.meteor.terminal", "lazygit"), "lazygit")
 

@@ -55,7 +55,7 @@ end
 --- @field root string
 --- @field file? string path of .meteor.json, nil when the tasks come from a template
 --- @field template? meteor.Template
---- @field tasks table<string, string|{cmd:string, cwd?:string, env?:table<string,string>}>
+--- @field tasks table<string, string|{cmd:string, cwd?:string, env?:table<string,string>, terminal?:"float"|"horizontal"|"vertical"}>
 --- @field debug table[]
 
 --- @return meteor.Project
@@ -106,6 +106,7 @@ function M.resolve(project, name)
         cmd = M.expand(task.cmd, project.root),
         cwd = task.cwd and M.expand(task.cwd, project.root) or project.root,
         env = env,
+        terminal = task.terminal,
     }
 end
 
