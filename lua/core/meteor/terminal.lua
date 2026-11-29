@@ -5,7 +5,7 @@ local function Terminal()
     return require("toggleterm.terminal").Terminal
 end
 
-local main, split, lazygit, last_task
+local main, lazygit, last_task
 local tasks = {}
 
 --- The task terminal the cursor is in, if any
@@ -24,10 +24,39 @@ function M.toggle()
     main:toggle()
 end
 
---- A terminal in a split at the bottom (Space s T); like the float, it keeps its shell when hidden.
-function M.toggle_split()
-    split = split or Terminal():new({ direction = "horizontal", hidden = true })
-    split:toggle(math.floor(vim.o.lines * 0.3))
+--- A terminal in the current window (Space s T), and back to the file you were on with the same key.
+--- One shell, reused from any window while it's running.
+local here_buf
+
+local function here_alive()
+    if not (here_buf and vim.api.nvim_buf_is_valid(here_buf)) then return false end
+    local job = vim.b[here_buf].terminal_job_id
+    return job ~= nil and vim.fn.jobwait({ job }, 0)[1] == -1
+end
+
+function M.toggle_here()
+    local win = vim.api.nvim_get_current_win()
+    local cur = vim.api.nvim_get_current_buf()
+
+    if cur == here_buf then
+        local back = vim.w[win].meteor_term_back
+        if back and vim.api.nvim_buf_is_valid(back) and back ~= here_buf then
+            vim.api.nvim_win_set_buf(win, back)
+        else
+            vim.cmd("silent! bprevious")
+        end
+        return
+    end
+
+    vim.w[win].meteor_term_back = cur
+    if here_alive() then
+        vim.api.nvim_win_set_buf(win, here_buf)
+    else
+        vim.cmd("terminal")
+        here_buf = vim.api.nvim_get_current_buf()
+        vim.bo[here_buf].bufhidden = "hide"
+    end
+    vim.cmd("startinsert")
 end
 
 --- Show or hide the last task's terminal, without running it again (Space o)

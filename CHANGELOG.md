@@ -13,7 +13,7 @@ MeteorNvim now works like an IDE out of the box: run, build, test and debug your
 - **`:MeteorInit`** adds a `.meteor.json` to an existing project, from a picker of those templates with the detected one first (with completion, through its JSON schema). Neovim asks before trusting a `.meteor.json` it hasn't seen, since its tasks run commands.
 - **Debugger.** nvim-dap with its UI: `F5` start/continue, `F9` breakpoint, `F10`/`F11` step over/into, `Shift+F11` step out, `Shift+F5` stop. Debug configs come from `.meteor.json`, `.vscode/launch.json` or the language's defaults, and `preLaunchTask` builds before debugging.
 - **`:MeteorLanguages`**: pick your languages and install their language server, formatter, debugger and syntax parsers in one go.
-- **Floating terminal.** `Ctrl+T` toggles a terminal that keeps running when hidden; `Space s T` does the same in a split at the bottom. `Space g` opens lazygit, if installed.
+- **Floating terminal.** `Ctrl+T` toggles a terminal that keeps running when hidden; `Space s T` opens one in the current window (and goes back to your file), keeping it running in between. `Space g` opens lazygit, if installed.
 - **`:checkhealth meteor`** (or `:MeteorHealth`) checks every requirement and says how to fix what's missing.
 - **Update notifications.** MeteorNvim checks for new releases once a day and tells you. `:MeteorUpdate` installs them, `:MeteorChangelog` shows what changed, `:MeteorVersion` shows your version. Turn the check off with `vim.g.meteor_update_check = false` in `lua/userconfig/init.lua`.
 
