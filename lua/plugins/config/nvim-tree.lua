@@ -1,6 +1,7 @@
 require'nvim-tree'.setup( {
     disable_netrw       = true,
-    hijack_netrw        = true,
+    -- netrw is disabled above, so there's nothing to hijack (avoids E216 on the missing FileExplorer group)
+    hijack_netrw        = false,
     open_on_tab         = false,
     hijack_cursor       = false,
     update_cwd          = true,
@@ -17,10 +18,6 @@ require'nvim-tree'.setup( {
       enable      = false,
       update_cwd  = false,
       ignore_list = {}
-    },
-    system_open = {
-      cmd  = nil,
-      args = {}
     },
     filters = {
       dotfiles = false,

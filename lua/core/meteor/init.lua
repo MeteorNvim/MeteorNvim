@@ -29,6 +29,7 @@ function M.setup()
             return vim.tbl_map(function(t) return t.id end, require("core.meteor.templates").list)
         end,
     })
+    cmd("MeteorSetupProject", lazy("core.meteor.scaffold", "setup_project"), { desc = "Create a new project" })
     cmd("MeteorLanguages", lazy("core.meteor.languages", "pick"), { desc = "Install language servers, formatters and debuggers" })
     cmd("MeteorUpdate", lazy("core.meteor.update", "update"), { desc = "Update MeteorNvim" })
     cmd("MeteorChangelog", lazy("core.meteor.update", "changelog"), { desc = "What's new in MeteorNvim" })

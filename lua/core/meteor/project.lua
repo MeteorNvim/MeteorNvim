@@ -128,16 +128,13 @@ function M.run(name)
         return notify("No tasks for this project. Create a " .. M.filename .. " with :MeteorInit", vim.log.levels.WARN)
     end
     if not name or name == "" then
-        local names = M.task_names(project)
-        return vim.ui.select(names, {
-            prompt = "Run task",
-            format_item = function(n)
+        return require("core.meteor.picker").pick(M.task_names(project), {
+            title = "Run task" .. (project.file and "" or (project.template and ("  (" .. project.template.name .. ")") or "")),
+            format = function(n)
                 local t = M.resolve(project, n)
-                return string.format("%-10s %s", n, t and t.cmd or "")
+                return string.format("%-12s %s", n, t and t.cmd or "")
             end,
-        }, function(choice)
-            if choice then M.run(choice) end
-        end)
+        }, function(choice) M.run(choice) end)
     end
     local task = M.resolve(project, name)
     if not task then
@@ -181,38 +178,74 @@ function M.debug_configs(buf)
     return configs
 end
 
---- Write a .meteor.json from a template (detected, or picked from the list) and open it.
+--- Write root/.meteor.json from a template (nil = empty tasks), trust it and open it.
+function M.write(root, template)
+    local path = vim.fs.joinpath(root, M.filename)
+    local built = template and template.build(root) or { tasks = { build = "", run = "", test = "" } }
+    local data = { tasks = built.tasks }
+    if built.debug and #built.debug > 0 then data.debug = built.debug end
+    -- $schema first, for editor completion (vim.json.encode doesn't keep key order)
+    local json = vim.json.encode(data, { indent = "  " })
+    json = string.format('{\n  "$schema": "%s",\n', M.schema) .. json:sub(3)
+    vim.fn.writefile(vim.split(json, "\n", { trimempty = true }), path)
+    vim.cmd.edit(vim.fn.fnameescape(path))
+    -- We wrote it ourselves, so trust it right away
+    pcall(vim.secure.trust, { action = "allow", bufnr = 0 })
+    return path
+end
+
+--- The templates for a picker, the one detected in root first.
+function M.template_choices(root)
+    local detected = templates.detect(root)
+    local choices = {}
+    if detected then choices[1] = { template = detected, detected = true } end
+    for _, t in ipairs(templates.list) do
+        if t ~= detected then choices[#choices + 1] = { template = t } end
+    end
+    choices[#choices + 1] = { template = nil, name = "Empty" }
+    return choices
+end
+
+--- Preview of the tasks a template gives a project in root.
+function M.template_preview(root, template)
+    if not template then
+        return { "# Empty", "", "A .meteor.json with empty build, run and test tasks to fill in." }
+    end
+    local built = template.build(root)
+    local lines = { "# " .. template.name, "", "Detected by: " .. table.concat(template.markers, ", "), "", "## Tasks", "" }
+    for _, name in ipairs(M.task_names({ tasks = built.tasks })) do
+        lines[#lines + 1] = string.format("- **%s**: `%s`", name, built.tasks[name])
+    end
+    if built.debug and #built.debug > 0 then
+        vim.list_extend(lines, { "", "## Debug", "" })
+        for _, d in ipairs(built.debug) do
+            lines[#lines + 1] = string.format("- %s (`%s`)", d.name, d.type)
+        end
+    end
+    return lines
+end
+
+--- :MeteorInit: pick a template (the detected one first) and write the project's .meteor.json.
 function M.init(template_id)
     local root = M.root()
     local path = vim.fs.joinpath(root, M.filename)
     if vim.uv.fs_stat(path) then
         return vim.cmd.edit(vim.fn.fnameescape(path))
     end
-
-    local function write(template)
-        local built = template and template.build(root) or { tasks = { build = "", run = "", test = "" } }
-        local data = { tasks = built.tasks }
-        if built.debug and #built.debug > 0 then data.debug = built.debug end
-        -- $schema first, for editor completion (vim.json.encode doesn't keep key order)
-        local json = vim.json.encode(data, { indent = "  " })
-        json = string.format('{\n  "$schema": "%s",\n', M.schema) .. json:sub(3)
-        vim.fn.writefile(vim.split(json, "\n", { trimempty = true }), path)
-        vim.cmd.edit(vim.fn.fnameescape(path))
-        -- We wrote it ourselves, so trust it right away
-        pcall(vim.secure.trust, { action = "allow", bufnr = 0 })
-        notify("Created " .. path .. (template and (" from the " .. template.name .. " template") or ""))
+    if template_id then
+        local template = templates.get(template_id)
+        M.write(root, template)
+        return notify("Created " .. path .. (template and (" from the " .. template.name .. " template") or ""))
     end
-
-    local template = template_id and require("core.meteor.templates").get(template_id) or templates.detect(root)
-    if template or template_id then return write(template) end
-
-    local choices = vim.list_extend({}, templates.list)
-    table.insert(choices, { id = "empty", name = "Empty" })
-    vim.ui.select(choices, {
-        prompt = "No project detected. Template for " .. M.filename,
-        format_item = function(t) return t.name end,
-    }, function(choice)
-        if choice then write(choice.build and choice or nil) end
+    require("core.meteor.picker").pick(M.template_choices(root), {
+        title = ".meteor.json for " .. vim.fn.fnamemodify(root, ":~"),
+        format = function(c)
+            return (c.template and c.template.name or c.name) .. (c.detected and "  (detected)" or "")
+        end,
+        preview = function(c) return M.template_preview(root, c.template) end,
+    }, function(c)
+        M.write(root, c.template)
+        notify("Created " .. path .. (c.template and (" from the " .. c.template.name .. " template") or ""))
     end)
 end
 

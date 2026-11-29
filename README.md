@@ -70,7 +70,7 @@ What changes for you:
 ## Key Features
 
 ### 🛠️ Run, build, test and debug
-`F6`, `F7` and `F8` run your project's tasks, detected from `Cargo.toml`, `package.json`, `go.mod`, `CMakeLists.txt` and more, or set in a `.meteor.json` (`:MeteorInit`). `F5` starts the debugger, with breakpoints, stepping and a variables panel.
+`:MeteorSetupProject` creates a new project, ready to go. `F6`, `F7` and `F8` run your project's tasks, detected from `Cargo.toml`, `package.json`, `go.mod`, `CMakeLists.txt` and more, or set in a `.meteor.json` (`:MeteorInit`). `F5` starts the debugger, with breakpoints, stepping and a variables panel.
 
 ### 🌟 LSP-based Autocompletion (Language Server Protocol)
 MeteorNvim incorporates a powerful autocompletion system based on LSP, providing intelligent suggestions and enhancing your workflow.

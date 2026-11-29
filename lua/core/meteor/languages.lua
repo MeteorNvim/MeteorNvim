@@ -65,43 +65,24 @@ function M.install(packs)
     end)
 end
 
---- Telescope picker: Tab marks languages, Enter installs the marked ones (or the one under the cursor).
+--- Picker: arrows move, Tab marks languages, Enter installs the marked ones (or the one under the cursor).
 function M.pick()
-    require("lazy").load({ plugins = { "telescope.nvim" } })
-    local pickers = require("telescope.pickers")
-    local finders = require("telescope.finders")
-    local conf = require("telescope.config").values
-    local actions = require("telescope.actions")
-    local state = require("telescope.actions.state")
-
-    pickers.new({}, {
-        prompt_title = "Languages  (Tab: mark · Enter: install)",
-        finder = finders.new_table({
-            results = M.packs,
-            entry_maker = function(pack)
-                local done = installed(pack)
-                return {
-                    value = pack,
-                    ordinal = pack.name,
-                    display = string.format("%s %-26s %s", done and "✓" or " ", pack.name, table.concat(pack.mason, "  ")),
-                }
-            end,
-        }),
-        sorter = conf.generic_sorter({}),
-        attach_mappings = function(prompt_bufnr)
-            actions.select_default:replace(function()
-                local picker = state.get_current_picker(prompt_bufnr)
-                local selected = vim.tbl_map(function(e) return e.value end, picker:get_multi_selection())
-                if #selected == 0 then
-                    local entry = state.get_selected_entry()
-                    if entry then selected = { entry.value } end
-                end
-                actions.close(prompt_bufnr)
-                if #selected > 0 then M.install(selected) end
-            end)
-            return true
+    local reg = registry()
+    require("core.meteor.picker").pick(M.packs, {
+        title = "Languages  (Tab: mark · Enter: install)",
+        multi = true,
+        format = function(pack)
+            return string.format("%s  %s", installed(pack) and "✓" or " ", pack.name)
         end,
-    }):find()
+        preview = function(pack)
+            local lines = { "# " .. pack.name, "", "## Mason packages", "" }
+            for _, name in ipairs(pack.mason) do
+                lines[#lines + 1] = string.format("- %s %s", reg.is_installed(name) and "✓" or "·", name)
+            end
+            vim.list_extend(lines, { "", "## Syntax parsers", "", "- " .. table.concat(pack.parsers, ", ") })
+            return lines
+        end,
+    }, M.install)
 end
 
 return M

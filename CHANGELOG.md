@@ -9,12 +9,15 @@ MeteorNvim now works like an IDE out of the box: run, build, test and debug your
 ### Added
 
 - **Project tasks.** `F6` runs, `F7` builds, `F8` tests, `Space p` picks any task. They're also at the top of the right-click menu. Tasks come from a `.meteor.json` in your project, or are detected from `Cargo.toml`, `package.json` (npm, pnpm, yarn, bun), `pyproject.toml`, `go.mod`, `build.zig`, `CMakeLists.txt`, `Makefile`, Maven and Gradle.
-- **`:MeteorInit`** writes a `.meteor.json` for your project from those templates, ready to edit (with completion, through its JSON schema). Neovim asks before trusting a `.meteor.json` it hasn't seen, since its tasks run commands.
+- **`:MeteorSetupProject`** (also on the start screen) creates a new project: pick Rust, JavaScript, Python, Go, Zig, C++ (CMake), C (Make) or an empty folder, give it a name, and it's created with git and its tasks, and opened.
+- **`:MeteorInit`** adds a `.meteor.json` to an existing project, from a picker of those templates with the detected one first (with completion, through its JSON schema). Neovim asks before trusting a `.meteor.json` it hasn't seen, since its tasks run commands.
 - **Debugger.** nvim-dap with its UI: `F5` start/continue, `F9` breakpoint, `F10`/`F11` step over/into, `Shift+F11` step out, `Shift+F5` stop. Debug configs come from `.meteor.json`, `.vscode/launch.json` or the language's defaults, and `preLaunchTask` builds before debugging.
 - **`:MeteorLanguages`**: pick your languages and install their language server, formatter, debugger and syntax parsers in one go.
 - **Floating terminal.** `Ctrl+T` toggles a terminal that keeps running when hidden. `Space g` opens lazygit, if installed.
 - **`:checkhealth meteor`** (or `:MeteorHealth`) checks every requirement and says how to fix what's missing.
 - **Update notifications.** MeteorNvim checks for new releases once a day and tells you. `:MeteorUpdate` installs them, `:MeteorChangelog` shows what changed, `:MeteorVersion` shows your version. Turn the check off with `vim.g.meteor_update_check = false` in `lua/userconfig/init.lua`.
+
+- **New start screen** with [snacks.nvim](https://github.com/folke/snacks.nvim)'s dashboard: shortcuts, recent files, projects and git status side by side. Replaces dashboard-nvim.
 
 ### Changed
 
@@ -28,6 +31,12 @@ Your `lua/userconfig/mappings.lua` still maps `Ctrl+T` to `:terminal`. To get th
 M.map('n', "<C-t>", "<CMD>:terminal<CR>", { silent = true })
 M.map('i', "<C-t>", "<CMD>:terminal<CR>", { silent = true })
 ```
+
+### Fixed
+
+- No more "system_open has been removed" message from nvim-tree, nor the `E216 FileExplorer` error at startup.
+- No more `client.supports_method is deprecated` warning: the color picker (ccc.nvim) follows its main branch, which fixes it.
+- nvim-notify no longer warns about a missing background with transparent themes.
 
 ## 2.0.0
 

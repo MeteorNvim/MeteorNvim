@@ -105,7 +105,8 @@ return {
     -- Color picker
     {
         "uga-rosa/ccc.nvim",
-        tag = "v2.0.3",
+        -- main: v2.0.3 (the last tag) still calls the deprecated client.supports_method
+        branch = "main",
         event = { "BufReadPost", "BufNewFile" },
         cmd = { "CccPick", "CccConvert", "CccHighlighterToggle", "CccHighlighterEnable" },
         config = function()
