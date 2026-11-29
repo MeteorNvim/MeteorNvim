@@ -29,7 +29,8 @@ return {
     -- Syntax hightlight
     {
         "nvim-treesitter/nvim-treesitter",
-        branch = "master",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
         config = function()
             require("plugins.config.treesitter")
@@ -119,7 +120,7 @@ return {
       "jay-babu/mason-null-ls.nvim",
       event = { "BufReadPre", "BufNewFile" },
       dependencies = {
-        "williamboman/mason.nvim",
+        "mason-org/mason.nvim",
         "nvimtools/none-ls.nvim",
       },
       config = function()
@@ -128,14 +129,6 @@ return {
     },
     {
       "sbdchd/neoformat"
-    },
-
-    -- Renamer
-    {
-      "filipdutescu/renamer.nvim",
-      config = function ()
-        require('renamer').setup()
-      end
     },
 
     -- Git

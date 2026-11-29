@@ -13,10 +13,10 @@ vim.opt.swapfile = false
 -- Set scrolloff to 0
 vim.opt.scrolloff = 0
 
--- Set tabstop, softtabstop, and shiftwidth to 4 spaces
-vim.opt.tabstop = 4
-vim.opt.softtabstop = 4
-vim.opt.shiftwidth = 4
+-- Set tabstop, softtabstop, and shiftwidth to 2 spaces
+vim.opt.tabstop = 2
+vim.opt.softtabstop = 2
+vim.opt.shiftwidth = 2
 
 -- Use spaces instead of tabs for indentation
 vim.opt.expandtab = true
@@ -32,13 +32,6 @@ vim.opt.mouse = "a"
 
 -- Define keymodel
 vim.opt.keymodel = {"startsel", "stopsel"}
-
--- Configure tabstop and shiftwidth to 2 spaces
-vim.opt.tabstop = 2
-vim.opt.shiftwidth = 2
-
--- Use spaces for indentation
-vim.opt.expandtab = true
 
 -- Set updatetime to 2000 milliseconds
 vim.opt.updatetime = 2000
@@ -72,7 +65,7 @@ vim.opt.shortmess = "c"
 
 -- Folding settings
 vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.foldenable = false
 vim.opt.foldlevelstart = 99
 

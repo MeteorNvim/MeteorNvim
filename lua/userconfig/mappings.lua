@@ -34,10 +34,10 @@ M.map('n', '<Leader>l', ':noh<CR>', { noremap = true, silent = true })
 M.map('n', '<Leader>f', ':lua vim.lsp.buf.format()<CR>', { noremap = true, silent = true })
 
 -- Renamer
-M.map('n', '<Leader>r', ":lua require('renamer').rename()<CR>", { noremap = true, silent = true })
+M.map('n', '<Leader>r', "<cmd>lua vim.lsp.buf.rename()<CR>", { noremap = true, silent = true })
 
 -- Code actions
-M.map('n', '<Leader>c', ":lua require('telescope').extensions.code_actions.code_actions()<CR>", { noremap = true, silent = true })
+M.map('n', '<Leader>c', "<cmd>lua vim.lsp.buf.code_action()<CR>", { noremap = true, silent = true })
 
 -- NvimTree
 M.map("n", "<C-B>", "<CMD>:NvimTreeToggle<CR>")

@@ -2,7 +2,6 @@ return {
     -- Language server protocol configuration
     {
         "neovim/nvim-lspconfig",
-        lazy = true,
     },
     -- Configure lsp with json
     {
@@ -14,9 +13,12 @@ return {
     },
     -- Install lsp servers
     {
-        "williamboman/mason-lspconfig.nvim",
+        "mason-org/mason-lspconfig.nvim",
         dependencies = {
-            "williamboman/mason.nvim"
+            "mason-org/mason.nvim",
+            "neovim/nvim-lspconfig",
+            "tamago324/nlsp-settings.nvim",
+            "hrsh7th/cmp-nvim-lsp",
         },
         config = function ()
             require('plugins.config.mason')

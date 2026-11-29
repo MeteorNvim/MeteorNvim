@@ -6,8 +6,8 @@ vim.cmd([[:amenu 90.100 Meteor.Go\ to\ Type\ Definition <cmd>:lua vim.lsp.buf.ty
 vim.cmd([[:amenu 90.100 Meteor.Go\ to\ Implementations <cmd>:Telescope lsp_implementations<CR>]])
 vim.cmd([[:amenu 90.100 Meteor.Go\ to\ References <cmd>:Telescope lsp_references<CR>]])
 vim.cmd([[:amenu 90.100 Meteor.-1- *]])
-vim.cmd([[:amenu 90.100 Meteor.Rename\ Definition <cmd>:lua require('renamer').rename()<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Code\ Actions <cmd>:lua require('telescope').extensions.code_actions.code_actions()<CR>]])
+vim.cmd([[:amenu 90.100 Meteor.Rename\ Definition <cmd>:lua vim.lsp.buf.rename()<CR>]])
+vim.cmd([[:amenu 90.100 Meteor.Code\ Actions <cmd>:lua vim.lsp.buf.code_action()<CR>]])
 vim.cmd([[:amenu 90.100 Meteor.-2- *]])
 
 -- Colorpicker

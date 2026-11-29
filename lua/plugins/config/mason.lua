@@ -36,9 +36,8 @@ local function on_attach(client, bufnr)
     end
 end
 
--- Capabilities
-local caps = vim.lsp.protocol.make_client_capabilities()
-caps.textDocument.completion.completionItem.snippetSupport = true
+-- Capabilities (incluye las de nvim-cmp: snippets, resolveSupport, etc.)
+local caps = require("cmp_nvim_lsp").default_capabilities()
 
 -- Default config for all servers
 vim.lsp.config(
@@ -49,80 +48,55 @@ vim.lsp.config(
     }
 )
 
--- Mason
-mason.setup()
-mason_lspconfig.setup({automatic_installation = false})
+-- === Modern Vue + TypeScript Integration ===
+local vue_language_server_path =
+    vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
 
--- Setup per-server configs
-for _, server in ipairs(mason_lspconfig.get_installed_servers()) do
-    local cfg = {
-        capabilities = caps,
-        on_attach = on_attach
-    }
+local inlay_hints = {
+    enumMemberValues = {enabled = true},
+    functionLikeReturnTypes = {enabled = true},
+    parameterNames = {enabled = "all"}, -- "none" | "literals" | "all"
+    parameterTypes = {enabled = true},
+    propertyDeclarationTypes = {enabled = true},
+    variableTypes = {enabled = true}
+}
 
-    -- === Modern Vue + TypeScript Integration ===
-    if server == "vtsls" then
-        local vue_language_server_path =
-            vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
-
-        local vue_plugin = {
-            name = "@vue/typescript-plugin",
-            location = vue_language_server_path,
-            languages = {"vue"},
-            configNamespace = "typescript"
-        }
-
-        cfg.settings = {
+-- Overrides por server (se mezclan con los defaults de nvim-lspconfig y con "*")
+vim.lsp.config(
+    "vtsls",
+    {
+        settings = {
             vtsls = {
                 tsserver = {
-                    globalPlugins = {vue_plugin}
+                    globalPlugins = {
+                        {
+                            name = "@vue/typescript-plugin",
+                            location = vue_language_server_path,
+                            languages = {"vue"},
+                            configNamespace = "typescript"
+                        }
+                    }
                 }
             },
-            typescript = {
-                inlayHints = {
-                    enumMemberValues = {enabled = true},
-                    functionLikeReturnTypes = {enabled = true},
-                    parameterNames = {enabled = "all"}, -- "none" | "literals" | "all"
-                    parameterTypes = {enabled = true},
-                    propertyDeclarationTypes = {enabled = true},
-                    variableTypes = {enabled = true}
-                }
-            },
-            javascript = {
-                inlayHints = {
-                    enumMemberValues = {enabled = true},
-                    functionLikeReturnTypes = {enabled = true},
-                    parameterNames = {enabled = "all"}, -- "none" | "literals" | "all"
-                    parameterTypes = {enabled = true},
-                    propertyDeclarationTypes = {enabled = true},
-                    variableTypes = {enabled = true}
-                }
-            }
-        }
+            typescript = {inlayHints = inlay_hints},
+            javascript = {inlayHints = inlay_hints}
+        },
+        filetypes = {"javascript", "javascriptreact", "typescript", "typescriptreact", "vue"}
+    }
+)
 
-        cfg.filetypes = {
-            "javascript",
-            "javascriptreact",
-            "typescript",
-            "typescriptreact",
-            "vue"
-        }
-    elseif server == "vue_ls" then
-        local vue_language_server_path =
-            vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
-
-        cfg.init_options = {
+vim.lsp.config(
+    "vue_ls",
+    {
+        init_options = {
             typescript = {
                 tsdk = vue_language_server_path .. "/node_modules/typescript/lib"
             }
-        }
+        },
+        filetypes = {"vue"}
+    }
+)
 
-        cfg.filetypes = {"vue"}
-    end
-
-    -- Apply config
-    vim.lsp.config(server, cfg)
-
-    -- Enable
-    vim.lsp.enable(server)
-end
+-- Mason (v2): mason-lspconfig hace vim.lsp.enable() de los servers instalados
+mason.setup()
+mason_lspconfig.setup({automatic_enable = true})

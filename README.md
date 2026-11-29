@@ -20,6 +20,39 @@ Welcome to MeteorNvim, your customized gateway to the development universe with 
   <img src="https://github.com/MeteorNvim/MeteorNvim/assets/59105868/a93a57a0-972d-4eee-9657-0b7b923ce347" width=""/>
 </div>
 
+## Requirements
+
+- [Neovim](https://github.com/neovim/neovim/releases) **0.12** or later
+- `git`, `curl`, `tar` and a C compiler (`gcc`/`clang`)
+- [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) **0.26.1+**, installed from your package manager (not npm), used to build syntax parsers
+  - Arch: `sudo pacman -S tree-sitter-cli` · macOS: `brew install tree-sitter-cli`
+- [`ripgrep`](https://github.com/BurntSushi/ripgrep) for Telescope live grep and TODO search
+- `node`/`npm` to install JS-based language servers with Mason
+- A [Nerd Font](https://www.nerdfonts.com/) in your terminal
+
+## Installation
+
+```sh
+# Back up your current config first
+mv ~/.config/nvim ~/.config/nvim.bak
+git clone https://github.com/MeteorNvim/MeteorNvim ~/.config/nvim
+nvim
+```
+
+Plugins are installed automatically on first launch. Install language servers with `:Mason`.
+
+## Upgrading from an older MeteorNvim
+
+This release moves to the new `nvim-treesitter` (`main` branch) and to the `mason-org` plugins, so a clean plugin reinstall is recommended:
+
+```sh
+cd ~/.config/nvim && git pull
+rm -rf ~/.local/share/nvim/lazy/nvim-treesitter   # old compiled parsers are incompatible
+nvim "+Lazy! sync" +qa
+```
+
+Then run `:checkhealth nvim-treesitter` to confirm `tree-sitter-cli` is detected.
+
 ## Key Features
 
 ### 🌟 LSP-based Autocompletion (Language Server Protocol)

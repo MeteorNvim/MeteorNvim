@@ -5,7 +5,6 @@ return {
         dependencies = {
             "nvim-lua/plenary.nvim",
             "nvim-telescope/telescope-file-browser.nvim",
-            "nyarthan/telescope-code-actions.nvim"
         },
         config = function()
             require("plugins.config.telescope")
@@ -19,9 +18,10 @@ return {
         end
     },
     {
-        "ahmedkhalf/project.nvim",
+        "DrKJeff16/project.nvim",
+        dependencies = { "nvim-telescope/telescope.nvim" },
         config = function()
-            require("project_nvim").setup()
+            require("project").setup()
             require('telescope').load_extension('projects')
         end
     }

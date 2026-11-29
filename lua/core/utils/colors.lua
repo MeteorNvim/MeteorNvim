@@ -5,7 +5,7 @@ function M.get_installed_colorschemes()
 
     -- Get the current background and color scheme
     local before_background = vim.o.background
-    local before_color = vim.api.nvim_exec("colorscheme", true)
+    local before_color = vim.api.nvim_exec2("colorscheme", { output = true }).output
 
     -- Get a list of available colorschemes
     local available_colors = vim.fn.getcompletion("", "color")
