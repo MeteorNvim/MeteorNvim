@@ -1,9 +1,3 @@
--- Enable filetype plugins
-vim.api.nvim_command("filetype plugin on")
-
--- Enable syntax highlighting
-vim.api.nvim_command("syntax enable")
-
 -- Enable clipboard integration with unnamedplus
 vim.opt.clipboard = "unnamedplus"
 
@@ -33,8 +27,8 @@ vim.opt.mouse = "a"
 -- Define keymodel
 vim.opt.keymodel = {"startsel", "stopsel"}
 
--- Set updatetime to 2000 milliseconds
-vim.opt.updatetime = 2000
+-- Set updatetime (CursorHold, gitsigns, swap...) to 250 milliseconds
+vim.opt.updatetime = 250
 
 -- Enable true color support in terminal
 vim.opt.termguicolors = true
@@ -61,7 +55,7 @@ vim.opt.pumheight = 15
 vim.opt.completeopt = {"menuone", "noinsert", "noselect"}
 
 -- Set shortmess options
-vim.opt.shortmess = "c"
+vim.opt.shortmess:append("c")
 
 -- Folding settings
 vim.opt.foldmethod = "expr"

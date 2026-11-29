@@ -1,54 +1,41 @@
-function closeBuffer(bfname)
-    local treeView = require('nvim-tree.view')
-    local bufferline = require('bufferline')
-    local currentBuffer = vim.fn.expand('%')
-
-    local explorerWindow = treeView.get_winnr()
-    local wasExplorerOpen = false
-
-    if explorerWindow ~= nil then
-        wasExplorerOpen = vim.api.nvim_win_is_valid(explorerWindow)
+-- Si el foco está en el árbol o en una terminal, vuelve a la ventana de edición
+local function focus_editor_window()
+    if vim.bo.filetype == "NvimTree" or vim.bo.buftype == "terminal" then
+        vim.cmd("wincmd p")
     end
+end
 
-    if currentBuffer == "Term" then
-        vim.cmd 'exe "normal \\<C-W>k"'
-    elseif currentBuffer == "NvimTree" then
-        vim.cmd 'exe "normal \\<C-W>l"'
-    else
-        print("a")
-    end
-
-    local bufferToDelete = vim.api.nvim_get_current_buf()
-
-    if (wasExplorerOpen) then
-        if (bufferToDelete ~= bfname) then
-            print("delete")
-        else
-            bufferline.cycle(-1)
+local function close_buffer(bufnr)
+    if vim.bo[bufnr].modified then
+        local choice = vim.fn.confirm(
+            string.format("Save changes to %q?", vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":t")),
+            "&Yes\n&No\n&Cancel"
+        )
+        if choice == 1 then
+            vim.api.nvim_buf_call(bufnr, function() vim.cmd("write") end)
+        elseif choice ~= 2 then
+            return
         end
     end
 
-    vim.cmd('bdelete! ' .. bfname)
+    focus_editor_window()
+    -- Evita que se cierre la ventana (y quede solo el árbol) al borrar el buffer visible
+    if bufnr == vim.api.nvim_get_current_buf() then
+        require("bufferline").cycle(-1)
+    end
+    vim.cmd("bdelete! " .. bufnr)
 end
 
-function openBuffer(bfname)
-    local currentBuffer = vim.fn.expand('%')
-    if currentBuffer == "Term" then
-        vim.cmd 'exe "normal \\<C-W>k"'
-        vim.cmd("buffer" .. bfname)
-    elseif currentBuffer == "NvimTree" then
-        vim.cmd 'exe "normal \\<C-W>l"'
-        vim.cmd("buffer" .. bfname)
-    else
-        vim.cmd("buffer" .. bfname)
-    end
+local function open_buffer(bufnr)
+    focus_editor_window()
+    vim.cmd("buffer " .. bufnr)
 end
 
 require('bufferline').setup {
     options = {
-        close_command = "lua closeBuffer(%d)",
-        right_mouse_command = "lua closeBuffer(%d)",
-        left_mouse_command = "lua openBuffer(%d)",
+        close_command = close_buffer,
+        right_mouse_command = close_buffer,
+        left_mouse_command = open_buffer,
         middle_mouse_command = nil,
         indicator = {
             style = 'icon',

@@ -1,24 +1,29 @@
 return {
-    -- Language server protocol configuration
+    -- Language server protocol configuration (provee lsp/<server>.lua)
     {
         "neovim/nvim-lspconfig",
+        lazy = true,
     },
     -- Configure lsp with json
     {
         "tamago324/nlsp-settings.nvim",
         lazy = true,
-        config = function ()
-            require('plugins.config.lsp')
-        end
     },
     -- Install lsp servers
     {
+        "mason-org/mason.nvim",
+        cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate", "MasonLog" },
+        opts = {},
+    },
+    {
         "mason-org/mason-lspconfig.nvim",
+        event = { "BufReadPre", "BufNewFile" },
+        cmd = { "LspInstall", "LspUninstall" },
         dependencies = {
             "mason-org/mason.nvim",
             "neovim/nvim-lspconfig",
             "tamago324/nlsp-settings.nvim",
-            "hrsh7th/cmp-nvim-lsp",
+            "saghen/blink.cmp",
         },
         config = function ()
             require('plugins.config.mason')
@@ -27,6 +32,7 @@ return {
     -- Notification plugin
     {
         'rcarriga/nvim-notify',
+        lazy = false,
         config = function ()
             vim.notify = require("notify")
         end

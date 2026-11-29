@@ -1,4 +1,3 @@
-local mason = require("mason")
 local mason_lspconfig = require("mason-lspconfig")
 local nlspsettings = require("nlspsettings")
 
@@ -36,8 +35,11 @@ local function on_attach(client, bufnr)
     end
 end
 
--- Capabilities (incluye las de nvim-cmp: snippets, resolveSupport, etc.)
-local caps = require("cmp_nvim_lsp").default_capabilities()
+-- Diagnostics (signs, virtual lines...)
+require("plugins.config.lsp")
+
+-- Capabilities (incluye las de blink.cmp: snippets, resolveSupport, etc.)
+local caps = require("blink.cmp").get_lsp_capabilities()
 
 -- Default config for all servers
 vim.lsp.config(
@@ -97,6 +99,6 @@ vim.lsp.config(
     }
 )
 
--- Mason (v2): mason-lspconfig hace vim.lsp.enable() de los servers instalados
-mason.setup()
+-- mason-lspconfig (v2) hace vim.lsp.enable() de los servers instalados con Mason
+-- (mason.setup() se llama desde su propio spec en lua/plugins/lsp.lua)
 mason_lspconfig.setup({automatic_enable = true})

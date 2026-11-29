@@ -15,9 +15,6 @@ M.map = function(mode, lhs, rhs, opts)
     vim.api.nvim_set_keymap(mode, lhs, rhs, options)
 end
 
--- Load clipboard functions
-require("core.utils.clipboard")
-
 -- Themes
 M.map('n', '<Leader>t', ':Telescope theme_switcher<CR>', { noremap = true, silent = true })
 
@@ -60,18 +57,19 @@ M.map("v", "<RightMouse>", "<cmd>:popup VMeteor<CR>")
 M.map("n", "<leader>sv", ":vsp<CR>", { noremap = true })
 M.map("n", "<leader>sh", ":sp<CR>", { noremap = true })
 
--- Clipboard Copy
-M.map("v", "<C-C>", "y:lua ClipboardYank()<cr>gv", {silent = true} )
-M.map("n", "<C-C>", "yy:lua ClipboardYank()<cr>", {silent = true})
-M.map("i", "<C-C>", "<c-o>yy<c-o>:lua ClipboardYank()<cr>", {silent = true})
+-- Clipboard (clipboard=unnamedplus: yank/delete/put ya usan el portapapeles del sistema)
+-- Copy
+M.map("v", "<C-C>", "ygv", {silent = true})
+M.map("n", "<C-C>", "yy", {silent = true})
+M.map("i", "<C-C>", "<c-o>yy", {silent = true})
 
--- Clipboard Cut
-M.map("v", "<C-X>", "x:lua ClipboardYank()<cr>", {silent = true} )
-M.map("n", "<C-X>", "dd:lua ClipboardYank()<cr>", {silent = true})
-M.map("i", "<C-X>", "<c-o>dd<c-o>:lua ClipboardYank()<cr>", {silent = true})
+-- Cut
+M.map("v", "<C-X>", "x", {silent = true})
+M.map("n", "<C-X>", "dd", {silent = true})
+M.map("i", "<C-X>", "<c-o>dd", {silent = true})
 
--- Clipboard Paste
-M.map("", "<C-V>", ":lua ClipboardPaste()<cr>p", {silent = true})
+-- Paste (insert/visual usan paste.vim del runtime de Neovim)
+M.map("n", "<C-V>", "p", {silent = true})
 M.map("c", "<C-V>", "<C-R>+")
 vim.cmd("exe 'inoremap <script> <C-V>' paste#paste_cmd['i']")
 vim.cmd("exe 'vnoremap <script> <C-V>' paste#paste_cmd['v']")
@@ -120,15 +118,13 @@ M.map("i", "<C-ScrollWheelUp>", "<c-o>:BufferLineMoveNext<CR>")
 M.map("n", "<C-ScrollWheelDown>", ":BufferLineMovePrev<CR>")
 M.map("i", "<C-ScrollWheelDown>", "<c-o>:BufferLineMovePrev<CR>")
 
--- Commenter (alacritty - gnome-terminal)
-M.map("n", "<C-_>", ":CommentToggle<CR>")
-M.map("i", "<C-_>", "<c-o>:CommentToggle<CR>")
-M.map("v", "<C-_>", ":'<,'>CommentToggle<CR>")
-
--- Commenter (kitty - xterm)
-M.map("n", "<C-7>", ":CommentToggle<CR>")
-M.map("i", "<C-7>", "<c-o>:CommentToggle<CR>")
-M.map("v", "<C-7>", ":'<,'>CommentToggle<CR>")
+-- Commenter: comentarios nativos de Neovim (gc/gcc), necesitan remap
+-- <C-_> = alacritty/gnome-terminal, <C-7> = kitty/xterm
+for _, key in ipairs({"<C-_>", "<C-7>"}) do
+    M.map("n", key, "gcc", {noremap = false})
+    M.map("i", key, "<c-o>gcc", {noremap = false})
+    M.map("v", key, "gcgv", {noremap = false})
+end
 
 -- Move lines
 M.map("n", "<C-Down>", ":m .+1<CR>==")

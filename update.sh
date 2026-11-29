@@ -1,47 +1,61 @@
 #!/bin/sh
+# Updates MeteorNvim's core files while keeping your personal config
+# (lua/userconfig/ and settings.json are never touched).
+#
+# Usage: ./update.sh [path-to-nvim-config] [-y]
+set -eu
 
-echo "Is your Neovim configuration located in ~/.config/nvim? (yes/no)"
-read nvim_config_location
+REPO_URL="https://github.com/MeteorNvim/MeteorNvim.git"
+NVIM_CONFIG_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+ASSUME_YES=no
 
-if [ "$nvim_config_location" = "no" ]; then
-    echo "Please provide the path to your Neovim configuration directory:"
-    read custom_config_path
+for arg in "$@"; do
+    case "$arg" in
+        -y|--yes) ASSUME_YES=yes ;;
+        -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+        *) NVIM_CONFIG_PATH="$arg" ;;
+    esac
+done
 
-    if [ ! -d "$custom_config_path" ]; then
-        echo "Invalid directory path. Exiting."
-        exit 1
-    fi
-
-    NVIM_CONFIG_PATH="$custom_config_path"
-else
-    NVIM_CONFIG_PATH="$HOME/.config/nvim"
-fi
-
-echo "Do you want to update MeteorNvim? (yes/no)"
-read answer
-
-if [ "$answer" = "no" ]; then
-    echo "Exiting without updating MeteorNvim."
-    exit 0
-elif [ "$answer" != "yes" ]; then
-    echo "Invalid input. Please enter 'yes' or 'no'."
+if [ ! -d "$NVIM_CONFIG_PATH" ]; then
+    echo "Config directory not found: $NVIM_CONFIG_PATH"
     exit 1
 fi
 
-# Cloning the repository
-echo "Cloning MeteorNvim repository..."
-git clone https://github.com/MeteorNvim/MeteorNvim.git /tmp/MeteorNvim
+if [ "$ASSUME_YES" != yes ]; then
+    printf "Update MeteorNvim in %s? [y/N] " "$NVIM_CONFIG_PATH"
+    read -r answer
+    case "$answer" in
+        y|Y|yes|YES) ;;
+        *) echo "Aborted."; exit 0 ;;
+    esac
+fi
 
-# Moving files to NVIM_CONFIG_PATH
-echo "Moving files to $NVIM_CONFIG_PATH..."
-mkdir -p "$NVIM_CONFIG_PATH"
-cp /tmp/MeteorNvim/init.lua "$NVIM_CONFIG_PATH"
-cp -r /tmp/MeteorNvim/lua/core "$NVIM_CONFIG_PATH"/lua
-cp -r /tmp/MeteorNvim/lua/plugins "$NVIM_CONFIG_PATH"/lua
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
 
-# Cleanup - removing the cloned repository
-echo "Cleaning up..."
-rm -rf /tmp/MeteorNvim
+echo "Downloading latest MeteorNvim..."
+git clone --quiet --depth 1 "$REPO_URL" "$TMP_DIR/MeteorNvim"
 
-echo "Finished updating MeteorNvim!"
-exit 0
+BACKUP_DIR="$NVIM_CONFIG_PATH/.meteor-backup/$(date +%Y%m%d-%H%M%S)"
+echo "Backing up current core files to $BACKUP_DIR..."
+mkdir -p "$BACKUP_DIR/lua"
+[ -f "$NVIM_CONFIG_PATH/init.lua" ] && cp "$NVIM_CONFIG_PATH/init.lua" "$BACKUP_DIR/"
+for dir in core plugins; do
+    [ -d "$NVIM_CONFIG_PATH/lua/$dir" ] && cp -r "$NVIM_CONFIG_PATH/lua/$dir" "$BACKUP_DIR/lua/"
+done
+
+echo "Installing new core files..."
+mkdir -p "$NVIM_CONFIG_PATH/lua"
+cp "$TMP_DIR/MeteorNvim/init.lua" "$NVIM_CONFIG_PATH/"
+for dir in core plugins; do
+    # Replace (not merge) so files removed upstream don't linger
+    rm -rf "${NVIM_CONFIG_PATH:?}/lua/$dir"
+    cp -r "$TMP_DIR/MeteorNvim/lua/$dir" "$NVIM_CONFIG_PATH/lua/"
+done
+[ -f "$NVIM_CONFIG_PATH/settings.json" ] || cp "$TMP_DIR/MeteorNvim/settings.json" "$NVIM_CONFIG_PATH/"
+
+echo "Syncing plugins..."
+nvim --headless "+Lazy! sync" +qa
+
+echo "Finished updating MeteorNvim! Backup saved in $BACKUP_DIR"

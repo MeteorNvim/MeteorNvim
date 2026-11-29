@@ -46,39 +46,28 @@ require('telescope').setup {
     },
 }
 
-local darker_black2 = "NormalFloat"
-local blue = "#5AA0D9"
-local green = "#98C379"
-local black = "#000000"
-
-function bg(type, col)
-    vim.cmd("au VimEnter * hi " .. type .. " guibg=" .. col)
+-- Highlights: se re-aplican en cada cambio de colorscheme (theme switcher incluido)
+local function apply_highlights()
+    local links = {
+        TelescopeBorder = "NormalFloat",
+        TelescopePromptBorder = "Conceal",
+        TelescopePreviewBorder = "NormalFloat",
+        TelescopeResultsBorder = "NormalFloat",
+        TelescopePromptNormal = "ModeMsg",
+        TelescopePromptPrefix = "MoreMsg",
+        TelescopeNormal = "NormalFloat",
+        TelescopeResultsTitle = "NormalFloat",
+        TelescopeSelection = "StatusLine",
+    }
+    for group, target in pairs(links) do
+        vim.api.nvim_set_hl(0, group, { link = target })
+    end
+    vim.api.nvim_set_hl(0, "TelescopePreviewTitle", { fg = "#000000", bg = "#98C379" })
+    vim.api.nvim_set_hl(0, "TelescopePromptTitle", { fg = "#000000", bg = "#5AA0D9" })
 end
 
-function link_bg(type, col)
-    vim.cmd("au VimEnter * hi! link " .. type .. " " .. col)
-end
-
-function fg(type, col)
-    vim.cmd("au VimEnter * hi " .. type .. " guifg=" .. col)
-end
-
-function fg_bg(type, fg, bg)
-    vim.cmd("au VimEnter * hi " .. type .. " guifg=" .. fg .. " guibg=" .. bg)
-end
-
-link_bg("TelescopeBorder", darker_black2)
-link_bg("TelescopePromptBorder", "Conceal")
-link_bg("TelescopePreviewBorder", darker_black2)
-link_bg("TelescopeResultsBorder", darker_black2)
-
-link_bg("TelescopePromptNormal", "ModeMsg")
-link_bg("TelescopePromptPrefix", "MoreMsg")
-
-link_bg("TelescopeNormal", darker_black2)
-
-fg_bg("TelescopePreviewTitle", black, green)
-fg_bg("TelescopePromptTitle", black, blue)
-link_bg("TelescopeResultsTitle", darker_black2)
-
-link_bg("TelescopeSelection", "StatusLine")
+apply_highlights()
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("MeteorTelescopeHl", { clear = true }),
+    callback = apply_highlights,
+})

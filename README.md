@@ -53,6 +53,13 @@ nvim "+Lazy! sync" +qa
 
 Then run `:checkhealth nvim-treesitter` to confirm `tree-sitter-cli` is detected.
 
+What changes for you:
+- Autocompletion now uses [blink.cmp](https://github.com/saghen/blink.cmp) instead of nvim-cmp (same keys: `Tab`/`S-Tab`, arrows, `Enter`, `Ctrl+Space`). LuaSnip was removed: put your own snippets in `~/.config/nvim/snippets/` (VS Code JSON format).
+- Commenting (`Ctrl+/`) uses Neovim's native `gc`/`gcc`, still JSX/Vue aware.
+- Git signs in the gutter come from gitsigns.nvim (replaces vim-signify).
+- Rename (`Space r`) and code actions (`Space c`) use Neovim's built-in LSP UI.
+- `update.sh` now backs up `lua/core`, `lua/plugins` and `init.lua` to `.meteor-backup/` before updating, and never touches `lua/userconfig/` or `settings.json`.
+
 ## Key Features
 
 ### 🌟 LSP-based Autocompletion (Language Server Protocol)

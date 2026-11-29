@@ -1,29 +1,15 @@
 return {
     -- Autocomplete
     {
-        "hrsh7th/nvim-cmp",
+        "saghen/blink.cmp",
+        version = "1.*", -- release tags download the prebuilt fuzzy matcher
+        event = { "InsertEnter", "CmdlineEnter" },
         dependencies = {
-            "hrsh7th/cmp-nvim-lsp",
-            "hrsh7th/cmp-buffer",
-            "hrsh7th/cmp-path",
-            "hrsh7th/cmp-cmdline",
-            "hrsh7th/nvim-cmp",
-            "onsails/lspkind-nvim",
-            "hrsh7th/cmp-nvim-lsp-signature-help",
-            "hrsh7th/cmp-nvim-lsp-document-symbol"
+            "rafamadriz/friendly-snippets"
         },
         config = function()
-            require('plugins.config.cmp')
+            require("plugins.config.blink")
         end
-    },
-
-    -- Snippets
-    {
-        "L3MON4D3/LuaSnip",
-        dependencies = {
-            "saadparwaiz1/cmp_luasnip",
-            "rafamadriz/friendly-snippets"
-        }
     },
 
     -- Syntax hightlight
@@ -40,45 +26,50 @@ return {
     -- Closetag
     {
         "windwp/nvim-ts-autotag",
-        config = function ()
-          require('nvim-ts-autotag').setup()
-        end
+        event = { "BufReadPre", "BufNewFile" },
+        opts = {}
     },
 
-    -- Nvim Comment
+    -- Comments: native `gc` + context-aware commentstring (jsx, vue, html...)
     {
-        "terrortylor/nvim-comment",
-        dependencies = {
-            "JoosepAlviste/nvim-ts-context-commentstring"
-        },
-        config = function()
-            require('plugins.config.nvim-comment')
+        "JoosepAlviste/nvim-ts-context-commentstring",
+        lazy = true,
+        opts = { enable_autocmd = false },
+        init = function()
+            local get_option = vim.filetype.get_option
+            ---@diagnostic disable-next-line: duplicate-set-field
+            vim.filetype.get_option = function(filetype, option)
+                if option == "commentstring" then
+                    return require("ts_context_commentstring.internal").calculate_commentstring()
+                        or get_option(filetype, option)
+                end
+                return get_option(filetype, option)
+            end
         end
     },
 
     -- Trim on save
     {
         "cappyzawa/trim.nvim",
-        config = function()
-            require('trim').setup({
-                patterns = {
-                    [[%s/\s\+$//e]],
-                    [[%s/\($\n\s*\)\+\%$//]],
-                    [[%s/\%^\n\+//]],
-                },
-            })
-        end
+        event = "BufWritePre",
+        opts = {
+            patterns = {
+                [[%s/\s\+$//e]],
+                [[%s/\($\n\s*\)\+\%$//]],
+                [[%s/\%^\n\+//]],
+            },
+        }
     },
 
     -- Autopairs
     {
         "windwp/nvim-autopairs",
-        dependencies = {
-            "tpope/vim-surround"
-        },
-        config = function()
-            require('nvim-autopairs').setup()
-        end
+        event = "InsertEnter",
+        opts = {}
+    },
+    {
+        "tpope/vim-surround",
+        event = "VeryLazy"
     },
 
     -- Identline
@@ -86,6 +77,7 @@ return {
         "lukas-reineke/indent-blankline.nvim",
         version = "^3",
         main = "ibl",
+        event = { "BufReadPost", "BufNewFile" },
         config = function()
             require('plugins.config.identline')
         end
@@ -94,15 +86,19 @@ return {
     -- ToDo
     {
         "folke/todo-comments.nvim",
+        event = { "BufReadPost", "BufNewFile" },
+        cmd = { "TodoTelescope", "TodoQuickFix", "TodoLocList" },
+        dependencies = { "nvim-lua/plenary.nvim" },
         config = function()
             require('plugins.config.todo')
         end
     },
 
-    -- Fidget
+    -- Fidget (LSP progress)
     {
         "j-hui/fidget.nvim",
         version = "*",
+        event = "LspAttach",
         opts = {},
     },
 
@@ -110,6 +106,8 @@ return {
     {
         "uga-rosa/ccc.nvim",
         tag = "v2.0.3",
+        event = { "BufReadPost", "BufNewFile" },
+        cmd = { "CccPick", "CccConvert", "CccHighlighterToggle", "CccHighlighterEnable" },
         config = function()
             require("plugins.config.color-picker")
         end
@@ -128,18 +126,23 @@ return {
       end,
     },
     {
-      "sbdchd/neoformat"
+      "sbdchd/neoformat",
+      cmd = "Neoformat"
     },
 
     -- Git
     {
-      "tpope/vim-fugitive"
+      "tpope/vim-fugitive",
+      cmd = { "G", "Git", "Gdiffsplit", "Gvdiffsplit", "Gread", "Gwrite", "GBrowse" }
     },
     {
-      "tpope/vim-repeat"
+      "tpope/vim-repeat",
+      event = "VeryLazy"
     },
     {
-      "mhinz/vim-signify"
+      "lewis6991/gitsigns.nvim",
+      event = { "BufReadPre", "BufNewFile" },
+      opts = {}
     },
 
 }
