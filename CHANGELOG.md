@@ -2,6 +2,16 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
+## 2.2.3
+
+`:MeteorUpdate` fixes, and new releases are noticed sooner.
+
+### Fixed
+
+- `:MeteorUpdate` failed in configs that are a git clone ("unmatched '" in zsh, a syntax error in sh). It now runs its commands with `sh`, whatever your shell is (zsh, fish...).
+- `:MeteorUpdate` in a git clone no longer stops on local changes that already match the new release.
+- New releases are noticed sooner: the update check runs at most once an hour instead of once a day.
+
 ## 2.2.2
 
 A fix for inlay hints in Vue files.
