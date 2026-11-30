@@ -25,7 +25,16 @@ end
 vim.api.nvim_create_autocmd("LspAttach", {
     group = group,
     callback = function(ev)
-        if vim.g.meteor_inlay_hints ~= false and supports_hints(vim.lsp.get_client_by_id(ev.data.client_id), ev.buf) then
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        -- In .vue files vtsls (with @vue/typescript-plugin) and vue_ls both send hints. Neovim keeps one
+        -- buffer version for all clients, so vue_ls's (usually empty) answer marks vtsls's older hints as
+        -- current, and after an edit they land past the end of a line: "Invalid 'col': out of range".
+        -- vtsls already gives the TypeScript hints, so vue_ls doesn't send any.
+        if client and client.name == "vue_ls" then
+            client.server_capabilities.inlayHintProvider = nil
+            return
+        end
+        if vim.g.meteor_inlay_hints ~= false and supports_hints(client, ev.buf) then
             vim.lsp.inlay_hint.enable(true, {bufnr = ev.buf})
         end
     end
