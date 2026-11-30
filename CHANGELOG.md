@@ -2,7 +2,9 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
-## Unreleased
+## 2.2.0
+
+Run any file with one key, see what failed and jump to it, run your tests, and use MeteorNvim with tools from anywhere: your package manager, FreeBSD's ports, or a folder you point it to.
 
 ### Added
 
