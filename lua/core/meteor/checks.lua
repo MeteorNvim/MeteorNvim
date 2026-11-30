@@ -88,10 +88,19 @@ function M.check()
 
     h.start("Tools outside Mason")
     if vim.g.meteor_system_tools == false then
-        h.info("Detection turned off (vim.g.meteor_system_tools = false)")
-    else
+        h.info("Detection turned off (vim.g.meteor_system_tools = false): only the paths you set with :MeteorTool are used")
+    end
+    do
         local system = require("core.meteor.system")
         local any = false
+        for bin, path in pairs(system.settings()) do
+            local found, source = system.find(bin)
+            if source == "missing" then
+                h.error(string.format("`%s` is set to %s, which isn't an executable", bin, path), "Fix it with :MeteorTool " .. bin .. " <path>, or forget it with :MeteorTool " .. bin .. " -")
+            elseif found then
+                h.ok(string.format("`%s` set to %s", bin, found)); any = true
+            end
+        end
         for name, path in pairs(system.lsp_found) do
             h.ok(string.format("Language server `%s`: %s", name, path)); any = true
         end
@@ -103,7 +112,7 @@ function M.check()
             h.info("Debug adapters are detected when the debugger first loads (F5)")
         end
         if not any then
-            h.info("None in use. Language servers and debuggers in your PATH are used when Mason doesn't have them")
+            h.info("None in use. Language servers and debuggers in your PATH are used when Mason doesn't have them; :MeteorTool <name> <path> points to one elsewhere")
         end
     end
 

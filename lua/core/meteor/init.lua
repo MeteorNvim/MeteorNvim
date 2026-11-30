@@ -40,6 +40,17 @@ function M.setup()
         local cases = require("core.meteor.cases")
         if o.args == "new" then cases.new() else cases.run() end
     end, { nargs = "?", complete = function() return { "new" } end, desc = "Run the input/output test cases (new: add one)" })
+    cmd("MeteorTool", function(o) require("core.meteor.system").command(o.fargs) end, {
+        nargs = "*",
+        desc = "Where a language server or debugger is: :MeteorTool clangd /usr/local/bin/clangd19",
+        complete = function(arglead, line)
+            local n = #vim.split(line, "%s+", { trimempty = true }) + (line:match("%s$") and 1 or 0)
+            if n <= 2 then
+                return vim.tbl_filter(function(t) return vim.startswith(t, arglead) end, require("core.meteor.system").tool_names())
+            end
+            return vim.fn.getcompletion(arglead, "file")
+        end,
+    })
     cmd("MeteorHealth", "checkhealth meteor", { desc = "Check MeteorNvim's requirements" })
 
     -- Keymaps (set before lua/userconfig/mappings.lua, which can override them)
