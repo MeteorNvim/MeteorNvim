@@ -12,28 +12,54 @@ nlspsettings.setup(
     }
 )
 
--- on_attach
-local function on_attach(client, bufnr)
-    vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
+-- Inlay hints (types, parameter names...) for every server that has them, unless
+-- vim.g.meteor_inlay_hints = false. Space H turns them on and off in the current buffer.
+-- An LspAttach autocmd and not on_attach in vim.lsp.config("*"): nvim-lspconfig gives some servers (clangd,
+-- rust_analyzer, pyright, eslint...) their own on_attach, which replaces the "*" one.
+local group = vim.api.nvim_create_augroup("MeteorInlayHints", {clear = true})
 
-    if client.server_capabilities.inlayHintProvider then
-        local group = vim.api.nvim_create_augroup("InlayHints", {clear = true})
-
-        local mode = vim.api.nvim_get_mode().mode
-        vim.lsp.inlay_hint.enable(mode == "n" or mode == "v", {bufnr = bufnr})
-
-        vim.api.nvim_create_autocmd(
-            "InsertEnter",
-            {
-                group = group,
-                buffer = bufnr,
-                callback = function()
-                    vim.lsp.inlay_hint.enable(true, {bufnr = bufnr})
-                end
-            }
-        )
-    end
+local function supports_hints(client, buf)
+    return client and client:supports_method("textDocument/inlayHint", buf)
 end
+
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = group,
+    callback = function(ev)
+        if vim.g.meteor_inlay_hints ~= false and supports_hints(vim.lsp.get_client_by_id(ev.data.client_id), ev.buf) then
+            vim.lsp.inlay_hint.enable(true, {bufnr = ev.buf})
+        end
+    end
+})
+
+-- Servers like rust-analyzer answer with no hints while they index, and don't always ask for them again
+-- when they're done: ask again when a server finishes some work
+local pending = {}
+vim.api.nvim_create_autocmd("LspProgress", {
+    group = group,
+    pattern = "end",
+    callback = function(ev)
+        local id = ev.data.client_id
+        if pending[id] then return end
+        pending[id] = true
+        vim.defer_fn(function()
+            pending[id] = nil
+            local client = vim.lsp.get_client_by_id(id)
+            if not client then return end
+            for buf in pairs(client.attached_buffers) do
+                if vim.api.nvim_buf_is_loaded(buf) and vim.lsp.inlay_hint.is_enabled({bufnr = buf}) then
+                    vim.lsp.inlay_hint.enable(false, {bufnr = buf})
+                    vim.lsp.inlay_hint.enable(true, {bufnr = buf})
+                end
+            end
+        end, 500)
+    end
+})
+
+vim.keymap.set("n", "<leader>H", function()
+    local on = not vim.lsp.inlay_hint.is_enabled({bufnr = 0})
+    vim.lsp.inlay_hint.enable(on, {bufnr = 0})
+    vim.notify("Inlay hints " .. (on and "on" or "off"), vim.log.levels.INFO, {title = "MeteorNvim"})
+end, {desc = "Toggle inlay hints"})
 
 -- Diagnostics (signs, virtual lines...)
 require("plugins.config.lsp")
@@ -45,8 +71,7 @@ local caps = require("blink.cmp").get_lsp_capabilities()
 vim.lsp.config(
     "*",
     {
-        capabilities = caps,
-        on_attach = on_attach
+        capabilities = caps
     }
 )
 
@@ -84,6 +109,26 @@ vim.lsp.config(
             javascript = {inlayHints = inlay_hints}
         },
         filetypes = {"javascript", "javascriptreact", "typescript", "typescriptreact", "vue"}
+    }
+)
+
+-- Hints these servers only send when their settings ask for them
+vim.lsp.config("lua_ls", {settings = {Lua = {hint = {enable = true, arrayIndex = "Disable"}}}})
+vim.lsp.config(
+    "gopls",
+    {
+        settings = {
+            gopls = {
+                hints = {
+                    assignVariableTypes = true,
+                    compositeLiteralFields = true,
+                    constantValues = true,
+                    functionTypeParameters = true,
+                    parameterNames = true,
+                    rangeVariableTypes = true
+                }
+            }
+        }
     }
 )
 
