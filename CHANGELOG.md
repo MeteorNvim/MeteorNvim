@@ -2,7 +2,9 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
-## Unreleased
+## 2.2.1
+
+Inlay hints for every language, and fixes found while taking the new screenshots.
 
 ### Added
 
