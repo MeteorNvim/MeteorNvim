@@ -2,6 +2,14 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
+## 2.2.2
+
+A fix for inlay hints in Vue files.
+
+### Fixed
+
+- Editing a `.vue` file could throw `Decoration provider "win" (ns=nvim.lsp.inlayhint): Invalid 'col': out of range`. Only vtsls sends inlay hints in Vue files now, not vue_ls as well.
+
 ## 2.2.1
 
 Inlay hints for every language, and fixes found while taking the new screenshots.
