@@ -1,13 +1,13 @@
 -- Checks for new MeteorNvim releases (git tags) and installs them.
 --
--- The check runs in the background at most once a day and only talks to GitHub through `git ls-remote`.
+-- The check runs in the background at most once an hour and only talks to GitHub through `git ls-remote`.
 -- Turn it off with `vim.g.meteor_update_check = false` in lua/userconfig/init.lua.
 local M = {}
 
 M.repo = "https://github.com/MeteorNvim/MeteorNvim"
 local changelog_url = "https://raw.githubusercontent.com/MeteorNvim/MeteorNvim/main/CHANGELOG.md"
 local state_file = vim.fs.joinpath(vim.fn.stdpath("state"), "meteor-update.json")
-local DAY = 24 * 60 * 60
+local INTERVAL = 60 * 60 -- an hour
 
 M.current = require("core.meteor.version")
 
@@ -77,12 +77,12 @@ local function announce(latest)
     )
 end
 
---- Background check, at most once a day. `force` checks now and also reports "up to date".
+--- Background check, at most once an hour. `force` checks now and also reports "up to date".
 function M.check(force)
     local state = read_state()
     if not force then
-        if (os.time() - (state.last_check or 0)) < DAY then
-            -- Still remind about a release found earlier today
+        if (os.time() - (state.last_check or 0)) < INTERVAL then
+            -- Still remind about a release found by an earlier check
             if state.latest and M.newer(state.latest, M.current) then announce(state.latest) end
             return
         end
@@ -103,7 +103,11 @@ function M.check(force)
     end)
 end
 
-local function sh(s) return vim.fn.shellescape(s) end
+--- Quote for sh (the scripts below run with sh -c; shellescape() follows 'shell', which may be fish)
+local function sh(s)
+    if vim.fn.executable("sh") == 0 then return vim.fn.shellescape(s) end
+    return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
+end
 
 --- How this install can be updated:
 ---   "git"    the config is a clone of MeteorNvim: fast-forward it to the release tag, so the clone stays clean
@@ -177,18 +181,32 @@ function M.update()
         local method = M.method(config)
         -- The child Neovim that syncs plugins must open this same config
         local sync = string.format("nvim --headless %s +qa", sh("+Lazy! sync"))
-        local done = { "echo", "echo 'Restart Neovim to finish the update.'" }
+        local done = { "echo", "echo " .. sh("Restart Neovim to finish the update.") }
+        -- Toggleterm runs commands with 'shell' (zsh, fish...), which would parse the script its own way:
+        -- write it to a file and run it with sh, so that shell only sees "sh <file>"
+        local function run(script)
+            if vim.fn.executable("sh") == 1 then
+                local file = vim.fn.tempname() .. ".sh"
+                vim.fn.writefile({ "rm -f " .. sh(file), script }, file)
+                script = "sh " .. vim.fn.shellescape(file)
+            end
+            return require("core.meteor.terminal").float(script, { title = title })
+        end
 
         if method == "git" then
             local script = table.concat(vim.list_extend({
                 "cd " .. sh(config),
                 "git fetch --quiet --tags origin",
+                -- Local changes that already match the release (files copied in by hand) would stop the merge,
+                -- which brings back that same content: drop them
+                "git diff --name-only HEAD | while IFS= read -r f; do if git diff --quiet v" .. latest
+                    .. " -- \"$f\"; then git checkout --quiet HEAD -- \"$f\"; fi; done",
                 -- Fast-forward to the release, not to whatever main has since
                 "git merge --ff-only --quiet v" .. latest,
                 sync,
             }, done), " && ")
-            script = script .. " || { echo; echo 'Couldn't fast-forward to the release (local commits or changes in MeteorNvim files?). Commit or stash them and run :MeteorUpdate again.'; }"
-            return require("core.meteor.terminal").float(script, { title = title })
+            script = script .. " || { echo; echo " .. sh("Couldn't fast-forward to the release (local commits or changes in MeteorNvim files?). Commit or stash them and run :MeteorUpdate again.") .. "; }"
+            return run(script)
         end
 
         local tmp = vim.fn.tempname()
@@ -199,7 +217,7 @@ function M.update()
                 string.format("sh %s/update.sh --from %s -y %s", sh(tmp), sh(tmp), sh(config)),
                 "rm -rf " .. sh(tmp),
             }, done), " && ")
-            return require("core.meteor.terminal").float(script, { title = title })
+            return run(script)
         end
 
         -- No sh: clone, copy from Lua, then sync plugins here

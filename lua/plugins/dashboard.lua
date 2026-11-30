@@ -37,7 +37,7 @@ return {
                 },
                 sections = {
                     { section = "header" },
-                    -- Only when a newer release is out (found by the daily check)
+                    -- Only when a newer release is out (found by the update check)
                     function()
                         local latest = require("core.meteor.update").available()
                         if not latest then return {} end
