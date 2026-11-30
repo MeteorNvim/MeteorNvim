@@ -8,9 +8,10 @@ local function first(...)
     end
 end
 
+-- Tasks run in the file's folder, so commands use plain file names (shorter commands and error messages)
 local windows = vim.fn.has("win32") == 1
-local exe = '"${fileDirname}/${fileBasenameNoExtension}' .. (windows and '.exe"' or '"')
-local file = '"${file}"'
+local exe = windows and '"${fileBasenameNoExtension}.exe"' or '"./${fileBasenameNoExtension}"'
+local file = '"${fileBasename}"'
 
 local function node_strips_types()
     if vim.fn.executable("node") == 0 then return false end
@@ -27,7 +28,7 @@ local function compiled(build)
         tasks = { build = build, exec = exe, run = build .. " && " .. exe },
         debug = { {
             name = "Debug ${fileBasename}", type = "codelldb", request = "launch",
-            program = exe:sub(2, -2), cwd = "${fileDirname}", preLaunchTask = "build",
+            program = "${fileDirname}/${fileBasenameNoExtension}" .. (windows and ".exe" or ""), cwd = "${fileDirname}", preLaunchTask = "build",
         } },
     }
 end
@@ -102,7 +103,7 @@ M.filetypes = {
     kotlin = function()
         if not first("kotlinc") then return nil end
         if vim.api.nvim_buf_get_name(0):match("%.kts$") then return interpreted("kotlinc -script") end
-        local jar = '"${fileDirname}/${fileBasenameNoExtension}.jar"'
+        local jar = '"${fileBasenameNoExtension}.jar"'
         local build = "kotlinc " .. file .. " -include-runtime -d " .. jar
         return { tasks = { build = build, exec = "java -jar " .. jar, run = build .. " && java -jar " .. jar } }
     end,

@@ -2,6 +2,14 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
+## Unreleased
+
+### Fixed
+
+- The start screen's Git Status showed "[Process exited 0]" on Neovim 0.12; it's plain text now, with colours.
+- The quickfix list (`Space q`) showed up in the tab bar as "[No Name]".
+- Single-file tasks use the file's name instead of its full path, so their commands and errors are shorter.
+
 ## 2.2.0
 
 Run any file with one key, see what failed and jump to it, run your tests, and use MeteorNvim with tools from anywhere: your package manager, FreeBSD's ports, or a folder you point it to.

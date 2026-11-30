@@ -71,6 +71,12 @@ function M.setup()
 
     require("core.meteor.breakpoints").setup()
 
+    -- The quickfix and location lists are listed buffers in Neovim: keep them out of the tab bar
+    vim.api.nvim_create_autocmd("FileType", {
+        pattern = "qf",
+        callback = function(ev) vim.bo[ev.buf].buflisted = false end,
+    })
+
     -- Update check, once Neovim is idle
     if vim.g.meteor_update_check ~= false then
         vim.api.nvim_create_autocmd("User", {

@@ -17,7 +17,9 @@ Welcome to MeteorNvim, your customized gateway to the development universe with 
 ## Preview
 
 <div align="center">
-  <img src="https://github.com/MeteorNvim/MeteorNvim/assets/59105868/a93a57a0-972d-4eee-9657-0b7b923ce347" width=""/>
+  <img src="https://meteornvim.github.io/MeteorDocs/images/dashboard.png" alt="The start screen"/>
+  <img src="https://meteornvim.github.io/MeteorDocs/images/javascript.png" alt="Completion with documentation"/>
+  <img src="https://meteornvim.github.io/MeteorDocs/images/debugging.png" alt="Debugging with values next to the code"/>
 </div>
 
 ## Requirements

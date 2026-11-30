@@ -52,22 +52,34 @@ return {
                     { section = "keys", gap = 1, padding = 1 },
                     { section = "startup" },
                     -- Second column, on wide windows
-                    { pane = 2, icon = "\u{f1da} ", title = "Recent Files", section = "recent_files", indent = 2, padding = { 2, 2 } },
+                    { pane = 2, icon = "\u{f1da} ", title = "Recent Files", section = "recent_files", indent = 2, padding = 2 },
                     { pane = 2, icon = "\u{f07c} ", title = "Projects", section = "projects", indent = 2, padding = 2 },
+                    -- git status as text (a terminal section prints "[Process exited 0]" on Neovim 0.12)
                     function()
-                        local in_git = Snacks.git.get_root() ~= nil
-                        return {
-                            pane = 2,
-                            icon = "\u{e702} ",
-                            title = "Git Status",
-                            section = "terminal",
-                            enabled = in_git,
-                            cmd = "git status --short --branch --renames",
-                            height = 5,
-                            padding = 1,
-                            ttl = 5 * 60,
-                            indent = 3,
-                        }
+                        local root = Snacks.git.get_root()
+                        if not root then return {} end
+                        local res = vim.system({ "git", "-C", root, "status", "--short", "--branch", "--renames" }, { text = true }):wait(2000)
+                        if res.code ~= 0 then return {} end
+                        local items = { { pane = 2, icon = "\u{e702} ", title = "Git Status" } }
+                        local lines = vim.split(vim.trim(res.stdout), "\n")
+                        for i, line in ipairs(lines) do
+                            if i > 6 then
+                                items[#items + 1] = { pane = 2, indent = 3, text = { { string.format("… %d more", #lines - 6), hl = "Comment" } } }
+                                break
+                            end
+                            local text
+                            if i == 1 then
+                                local branch, rest = line:match("^## (%S+)(.*)$")
+                                text = { { "\u{e725} ", hl = "Special" }, { branch or line, hl = "Function" }, { rest or "", hl = "Comment" } }
+                            else
+                                local code, file = line:sub(1, 2), line:sub(4)
+                                local hl = code:find("?") and "Comment" or code:find("D") and "Removed" or code:find("A") and "Added" or "Changed"
+                                text = { { code .. " ", hl = hl }, { file, hl = "Normal" } }
+                            end
+                            items[#items + 1] = { pane = 2, indent = 3, text = text }
+                        end
+                        items[#items].padding = 1
+                        return items
                     end,
                 },
             },
