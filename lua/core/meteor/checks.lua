@@ -79,6 +79,12 @@ function M.check()
 
     h.start("Optional tools")
     want("lazygit", "Space g opens it in a float", "https://github.com/jesseduffield/lazygit")
+    if vim.fn.executable("cargo") == 1 then
+        want("cargo-nextest", "running Rust tests with Space T", "cargo install cargo-nextest --locked")
+    end
+    if vim.fn.executable("go") == 1 then
+        want("gotestsum", "better Go test output with Space T (optional)", "go install gotest.tools/gotestsum@latest")
+    end
 
     h.start("Tools outside Mason")
     if vim.g.meteor_system_tools == false then
@@ -102,12 +108,16 @@ function M.check()
     end
 
     h.start("Project")
-    local project = require("core.meteor.project").get()
+    -- The health report is its own buffer: look at the file you came from
+    local alt = vim.fn.bufnr("#")
+    local project = require("core.meteor.project").get(vim.bo.buftype ~= "" and alt > 0 and alt or nil)
     h.info("Root: " .. project.root)
     if project.file then
         h.ok(project.file .. " with " .. #vim.tbl_keys(project.tasks) .. " tasks and " .. #project.debug .. " debug configs")
     elseif project.template then
         h.ok("Detected a " .. project.template.name .. " project (no .meteor.json, using the template's tasks; :MeteorInit writes one)")
+    elseif project.single then
+        h.ok("No project detected: F6 runs the current file (" .. project.single.name .. "). :MeteorInit creates a .meteor.json")
     else
         h.info("No project detected here. :MeteorInit creates a .meteor.json")
     end

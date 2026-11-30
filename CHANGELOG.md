@@ -6,7 +6,21 @@ What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorCh
 
 ### Added
 
+- **Run a single file.** Outside a project, `F6` runs the file you're editing (and `F7` builds it): C, C++, Rust, Zig, Go, Kotlin, Python, JavaScript, TypeScript, Java, C#, Lua, shell and more. `F5` debugs it, building it first.
+- **Problems.** When a task fails, its errors (gcc, clang, rustc, Go, Zig, javac, tsc, Python tracebacks, Rust panics…) go to the quickfix list: `Space q` shows it, `]q` / `[q` jump between them.
+- **Testing** with neotest: `Space T t` runs the test under the cursor, `Space T f` the file, `Space T a` everything, `Space T d` debugs it, `Space T s` opens the tests panel. ✓ / ✗ next to each test, failures on the line that failed. pytest, unittest, Jest, Vitest, Go, Rust (cargo-nextest) and Zig.
+- **Input / output test cases.** `Space i` (`:MeteorCases`) builds your program once, runs it with each `tests/*.in` and compares what it prints with the matching `.out`, with a diff for each wrong answer, crashes and a time limit. `:MeteorCases new` adds a case.
+- **Debugger:** variable values show next to the code while you step, and breakpoints are saved between sessions (`vim.g.meteor_save_breakpoints = false` to turn it off).
+- **Sessions:** each folder's open files and splits are saved when you quit. Restore them from the start screen (`s`, or by picking the project) or with `Space w s`.
 - **Tools outside Mason.** Language servers and debuggers installed with your package manager, `pip`, `rustup` or by hand are used when they're in your `PATH`, for platforms Mason doesn't cover or if you prefer your system's packages. C, C++, Rust and Zig can debug with `lldb-dap` or GDB 14+ when codelldb isn't installed, with the same configurations. `:checkhealth meteor` lists what it found. Turn it off with `vim.g.meteor_system_tools = false`.
+- **More languages** in `:MeteorLanguages`: Bash, C#, Docker, Kotlin, LaTeX, Markdown, Nix, OCaml, PHP, Ruby, SQL, Svelte, Terraform, TOML and XML. Dart, Swift, Haskell and Elixir servers are used from their toolchains. Every language has its page in the docs.
+- **Icons in the right-click menu**, which now also has Test cases and Problems. `vim.g.meteor_menu_icons = false` for plain labels, `vim.g.meteor_menu_hide = { "Test cases" }` to hide project entries. An existing `lua/userconfig/contextmenu.lua` isn't changed by the update: copy the new one to get icons in your own entries.
+- **Update from the start screen:** when a new release is out, the start screen shows "Update MeteorNvim" (`u`).
+
+### Changed
+
+- `:MeteorUpdate` fast-forwards a `git clone` of MeteorNvim to the release tag (so the clone stays clean), copies the files into any other config, and works without `sh` on Windows. `update.sh` respects `NVIM_APPNAME` and syncs the plugins of the config it updated.
+- Command line (`:` and `/`): the arrows move through the completion menu again, and Left / Right move the cursor.
 
 ### Fixed
 

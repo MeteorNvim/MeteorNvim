@@ -14,6 +14,15 @@ require("core.meteor.system").setup_dap()
 
 dapui.setup()
 
+-- Variable values next to the code while stepping
+require("nvim-dap-virtual-text").setup({ commented = false, virt_text_pos = "eol" })
+
+-- Breakpoints saved from the last session (see core.meteor.breakpoints)
+local breakpoints = require("core.meteor.breakpoints")
+for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) then breakpoints.restore(buf) end
+end
+
 -- Open the UI while debugging
 dap.listeners.after.event_initialized["meteor"] = function() dapui.open() end
 dap.listeners.before.event_terminated["meteor"] = function() dapui.close() end

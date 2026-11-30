@@ -1,40 +1,53 @@
+-- Right-click menu. "Meteor" is the normal/insert mode menu, "VMeteor" the visual mode one.
+-- MeteorNvim adds the project entries (Run, Build, Test, Debug…) at the top by itself.
+-- Icons are Nerd Font glyphs; set vim.g.meteor_menu_icons = false in init.lua for plain labels.
 vim.cmd([[aunmenu PopUp]])
 
--- Normal - Insert
-vim.cmd([[:amenu 90.100 Meteor.Go\ to\ Definition <cmd>:lua vim.lsp.buf.definition()<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Go\ to\ Type\ Definition <cmd>:lua vim.lsp.buf.type_definition()<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Go\ to\ Implementations <cmd>:Telescope lsp_implementations<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Go\ to\ References <cmd>:Telescope lsp_references<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.-1- *]])
-vim.cmd([[:amenu 90.100 Meteor.Rename\ Definition <cmd>:lua vim.lsp.buf.rename()<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Code\ Actions <cmd>:lua vim.lsp.buf.code_action()<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.-2- *]])
+local label = require("core.meteor").menu_label
 
--- Colorpicker
-vim.cmd([[:amenu 90.100 Meteor.Color\ Picker <cmd>:CccPick<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.Change\ Color\ Format <cmd>:CccConvert<CR>]])
-vim.cmd([[:amenu 90.100 Meteor.-3- *]])
+--- add("a", "Meteor", icon, "Label", rhs): "a" = all modes, "n" normal, "i" insert, "v" visual
+local function add(modes, menu, icon, text, rhs)
+    local prio = menu == "VMeteor" and "90.110" or "90.100"
+    vim.cmd(string.format("%smenu %s %s.%s %s", modes, prio, menu, label(icon, text), rhs))
+end
+local function separator(menu, n)
+    vim.cmd(string.format("amenu %s %s.-%d- *", menu == "VMeteor" and "90.110" or "90.100", menu, n))
+end
 
--- Copy/Cut/Paste
-vim.cmd([[:imenu 90.100 Meteor.Copy <C-C>]])
-vim.cmd([[:nmenu 90.100 Meteor.Copy <C-C>]])
-vim.cmd([[:imenu 90.100 Meteor.Cut <C-X>]])
-vim.cmd([[:nmenu 90.100 Meteor.Cut <C-X>]])
-vim.cmd([[:imenu 90.100 Meteor.Paste <C-V>]])
-vim.cmd([[:nmenu 90.100 Meteor.Paste <C-V>]])
+-- LSP
+add("a", "Meteor", "\u{f05b}", "Go to Definition", "<cmd>lua vim.lsp.buf.definition()<CR>")
+add("a", "Meteor", "\u{f1b2}", "Go to Type Definition", "<cmd>lua vim.lsp.buf.type_definition()<CR>")
+add("a", "Meteor", "\u{f1c9}", "Go to Implementations", "<cmd>Telescope lsp_implementations<CR>")
+add("a", "Meteor", "\u{f0c1}", "Go to References", "<cmd>Telescope lsp_references<CR>")
+separator("Meteor", 1)
+add("a", "Meteor", "\u{f044}", "Rename Definition", "<cmd>lua vim.lsp.buf.rename()<CR>")
+add("a", "Meteor", "\u{f0eb}", "Code Actions", "<cmd>lua vim.lsp.buf.code_action()<CR>")
+separator("Meteor", 2)
 
-vim.cmd([[:amenu 90.100 Meteor.-4- *]])
--- Format Document
-vim.cmd([[:amenu 90.100 Meteor.Format\ Document <cmd>:Neoformat<CR>]])
+-- Color picker
+add("a", "Meteor", "\u{f1fb}", "Color Picker", "<cmd>CccPick<CR>")
+add("a", "Meteor", "\u{f53f}", "Change Color Format", "<cmd>CccConvert<CR>")
+separator("Meteor", 3)
 
--- Visual
-vim.cmd([[:vmenu 90.110 VMeteor.Copy "+y]])
-vim.cmd([[:vmenu 90.110 VMeteor.Cut "+x]])
-vim.cmd([[:vmenu 90.110 VMeteor.Paste <C-V>]])
-vim.cmd([[:amenu 90.110 VMeteor.-1- *]])
-vim.cmd([[:vmenu 90.110 VMeteor.Delete "_d]])
+-- Copy / Cut / Paste
+for _, m in ipairs({ "i", "n" }) do
+    add(m, "Meteor", "\u{f0c5}", "Copy", "<C-C>")
+    add(m, "Meteor", "\u{f0c4}", "Cut", "<C-X>")
+    add(m, "Meteor", "\u{f0ea}", "Paste", "<C-V>")
+end
+separator("Meteor", 4)
 
-vim.cmd([[:imenu 90.110 VMeteor.Copy "+y]])
-vim.cmd([[:imenu 90.110 VMeteor.Cut "+x]])
-vim.cmd([[:imenu 90.110 VMeteor.Paste <C-V>]])
-vim.cmd([[:imenu 90.110 VMeteor.Delete "_dd]])
+-- Format document
+add("a", "Meteor", "\u{f036}", "Format Document", "<cmd>Neoformat<CR>")
+
+-- Visual mode
+add("v", "VMeteor", "\u{f0c5}", "Copy", '"+y')
+add("v", "VMeteor", "\u{f0c4}", "Cut", '"+x')
+add("v", "VMeteor", "\u{f0ea}", "Paste", "<C-V>")
+separator("VMeteor", 1)
+add("v", "VMeteor", "\u{f1f8}", "Delete", '"_d')
+
+add("i", "VMeteor", "\u{f0c5}", "Copy", '"+y')
+add("i", "VMeteor", "\u{f0c4}", "Cut", '"+x')
+add("i", "VMeteor", "\u{f0ea}", "Paste", "<C-V>")
+add("i", "VMeteor", "\u{f1f8}", "Delete", '"_dd')

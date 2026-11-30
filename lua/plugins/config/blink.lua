@@ -35,7 +35,15 @@ require("blink.cmp").setup({
     },
 
     cmdline = {
-        keymap = { preset = "cmdline" },
+        keymap = {
+            preset = "cmdline",
+            -- Arrows move through the menu like in insert mode (the history when it's closed),
+            -- and Left / Right move the cursor instead of the selection
+            ["<Down>"] = { "select_next", "fallback" },
+            ["<Up>"] = { "select_prev", "fallback" },
+            ["<Right>"] = { "fallback" },
+            ["<Left>"] = { "fallback" },
+        },
         completion = { menu = { auto_show = true } },
     },
 

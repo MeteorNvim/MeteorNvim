@@ -36,6 +36,10 @@ function M.setup()
     cmd("MeteorVersion", function()
         require("core.meteor.update").check(true)
     end, { desc = "Show the MeteorNvim version and check for updates" })
+    cmd("MeteorCases", function(o)
+        local cases = require("core.meteor.cases")
+        if o.args == "new" then cases.new() else cases.run() end
+    end, { nargs = "?", complete = function() return { "new" } end, desc = "Run the input/output test cases (new: add one)" })
     cmd("MeteorHealth", "checkhealth meteor", { desc = "Check MeteorNvim's requirements" })
 
     -- Keymaps (set before lua/userconfig/mappings.lua, which can override them)
@@ -51,6 +55,10 @@ function M.setup()
     map({ "n", "i", "t" }, "<C-t>", lazy("core.meteor.terminal", "toggle"), "Toggle the terminal")
     map("n", "<leader>sT", lazy("core.meteor.terminal", "toggle_here"), "Terminal in this window / back to the file")
     map("n", "<leader>g", lazy("core.meteor.terminal", "lazygit"), "lazygit")
+    map("n", "<leader>i", lazy("core.meteor.cases", "run"), "Run the input/output test cases")
+    map("n", "<leader>q", lazy("core.meteor.problems", "toggle"), "Show/hide the problems (quickfix list)")
+
+    require("core.meteor.breakpoints").setup()
 
     -- Update check, once Neovim is idle
     if vim.g.meteor_update_check ~= false then
@@ -64,17 +72,30 @@ function M.setup()
     end
 end
 
---- Project entries at the top of the right-click menu (after lua/userconfig/contextmenu.lua built it)
+--- A right-click menu label: Nerd Font icon + text, escaped for :menu. vim.g.meteor_menu_icons = false drops the icons.
+function M.menu_label(icon, text)
+    local label = (vim.g.meteor_menu_icons == false or not icon) and text or (icon .. "  " .. text)
+    return (label:gsub("([ .\\|])", "\\%1"))
+end
+
+--- Project entries at the top of the right-click menu (after lua/userconfig/contextmenu.lua built it).
+--- Hide some with vim.g.meteor_menu_hide = { "Test cases", "Problems" } in lua/userconfig/init.lua.
 function M.context_menu()
     local items = {
-        { "Run", "MeteorRun run" },
-        { "Build", "MeteorRun build" },
-        { "Test", "MeteorRun test" },
-        { "Debug", "lua require('dap').continue()" },
-        { "Tasks…", "MeteorRun" },
+        { "\u{f04b}", "Run", "MeteorRun run" },
+        { "\u{f0ad}", "Build", "MeteorRun build" },
+        { "\u{f0c3}", "Test", "MeteorRun test" },
+        { "\u{f188}", "Debug", "lua require('dap').continue()" },
+        { "\u{f0cb}", "Test cases", "MeteorCases" },
+        { "\u{f071}", "Problems", "lua require('core.meteor.problems').toggle()" },
+        { "\u{f03a}", "Tasks…", "MeteorRun" },
     }
+    local hide = {}
+    for _, name in ipairs(vim.g.meteor_menu_hide or {}) do hide[name] = true end
     for i, item in ipairs(items) do
-        vim.cmd(string.format([[silent! anoremenu 90.%d Meteor.%s <cmd>%s<CR>]], i, item[1]:gsub(" ", "\\ "), item[2]))
+        if not hide[item[2]] then
+            vim.cmd(string.format("silent! anoremenu 90.%d Meteor.%s <cmd>%s<CR>", i, M.menu_label(item[1], item[2]), item[3]))
+        end
     end
     vim.cmd([[silent! anoremenu 90.9 Meteor.-project- *]])
 end

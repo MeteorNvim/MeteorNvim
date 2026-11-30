@@ -72,7 +72,16 @@ What changes for you:
 ## Key Features
 
 ### 🛠️ Run, build, test and debug
-`:MeteorSetupProject` creates a new project, ready to go. `F6`, `F7` and `F8` run your project's tasks, detected from `Cargo.toml`, `package.json`, `go.mod`, `CMakeLists.txt` and more, or set in a `.meteor.json` (`:MeteorInit`). `F5` starts the debugger, with breakpoints, stepping and a variables panel.
+`:MeteorSetupProject` creates a new project, ready to go. `F6`, `F7` and `F8` run your project's tasks, detected from `Cargo.toml`, `package.json`, `go.mod`, `CMakeLists.txt` and more, or set in a `.meteor.json` (`:MeteorInit`). Outside a project, `F6` runs the file you're editing. When a build fails, its errors go to the quickfix list (`Space q`, `]q`). `F5` starts the debugger, with breakpoints that are kept between sessions, stepping, variable values next to the code and a variables panel.
+
+### 🧪 Testing
+Run the test under the cursor, a file or everything with `Space T` (neotest: pytest, Jest, Vitest, Go, Rust, Zig) and see ✓ / ✗ next to each test. For exercises and competitive programming, `Space i` runs your program against `tests/*.in` and compares with `*.out`.
+
+### 💾 Sessions
+Each project's open files and splits come back from the start screen.
+
+### 🌍 31 languages
+`:MeteorLanguages` installs the language server, formatter, debugger and parsers for C/C++, C#, Go, Java, JavaScript/TypeScript, Kotlin, PHP, Python, Ruby, Rust, Zig and many more. See the [language pages](https://meteornvim.github.io/MeteorDocs/languages/bash).
 
 ### 🌟 LSP-based Autocompletion (Language Server Protocol)
 MeteorNvim incorporates a powerful autocompletion system based on LSP, providing intelligent suggestions and enhancing your workflow.

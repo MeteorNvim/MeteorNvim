@@ -28,6 +28,7 @@ return {
                         { icon = "\u{f002} ", key = "g", desc = "Find Text", action = ":Telescope live_grep" },
                         { icon = "\u{f1da} ", key = "r", desc = "Recent Files", action = ":Telescope oldfiles" },
                         { icon = "\u{f07c} ", key = "o", desc = "Open Project", action = ":Telescope projects" },
+                        { icon = "\u{f0c7} ", key = "s", desc = "Restore Session", section = "session" },
                         { icon = "\u{f53f} ", key = "t", desc = "Change Theme", action = ":Telescope theme_switcher" },
                         { icon = "\u{f121} ", key = "l", desc = "Languages", action = ":MeteorLanguages" },
                         { icon = "\u{f0e7} ", key = "L", desc = "Plugins", action = ":Lazy" },
@@ -36,6 +37,18 @@ return {
                 },
                 sections = {
                     { section = "header" },
+                    -- Only when a newer release is out (found by the daily check)
+                    function()
+                        local latest = require("core.meteor.update").available()
+                        if not latest then return {} end
+                        return {
+                            icon = "\u{f0e7b} ",
+                            key = "u",
+                            desc = "Update MeteorNvim to " .. latest,
+                            action = ":MeteorUpdate",
+                            padding = 1,
+                        }
+                    end,
                     { section = "keys", gap = 1, padding = 1 },
                     { section = "startup" },
                     -- Second column, on wide windows

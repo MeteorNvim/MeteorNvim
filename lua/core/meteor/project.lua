@@ -55,6 +55,7 @@ end
 --- @field root string
 --- @field file? string path of .meteor.json, nil when the tasks come from a template
 --- @field template? meteor.Template
+--- @field single? { name: string } set when the tasks are the current file's (see single.lua)
 --- @field tasks table<string, string|{cmd:string, cwd?:string, env?:table<string,string>, terminal?:"float"|"horizontal"|"vertical"}>
 --- @field debug table[]
 
@@ -71,8 +72,16 @@ function M.get(buf)
         }
     end
     local template = templates.detect(root)
-    local built = template and template.build(root) or {}
-    return { root = root, template = template, tasks = built.tasks or {}, debug = built.debug or {} }
+    if template then
+        local built = template.build(root)
+        return { root = root, template = template, tasks = built.tasks or {}, debug = built.debug or {} }
+    end
+    -- Not a project MeteorNvim knows: run the current file on its own
+    local single = require("core.meteor.single").get(buf)
+    if single then
+        return { root = root, single = single, tasks = single.tasks, debug = single.debug }
+    end
+    return { root = root, tasks = {}, debug = {} }
 end
 
 --- Replace ${workspaceFolder}, ${file}… (the VS Code names) in a string.
@@ -126,11 +135,12 @@ end
 function M.run(name)
     local project = M.get()
     if vim.tbl_isempty(project.tasks) then
-        return notify("No tasks for this project. Create a " .. M.filename .. " with :MeteorInit", vim.log.levels.WARN)
+        return notify("No tasks for this project or file type. Create a " .. M.filename .. " with :MeteorInit", vim.log.levels.WARN)
     end
     if not name or name == "" then
         return require("core.meteor.picker").pick(M.task_names(project), {
-            title = "Run task" .. (project.file and "" or (project.template and ("  (" .. project.template.name .. ")") or "")),
+            title = "Run task" .. (project.file and "" or (project.template and ("  (" .. project.template.name .. ")"))
+                or (project.single and ("  (" .. project.single.name .. ")")) or ""),
             format = function(n)
                 local t = M.resolve(project, n)
                 return string.format("%-12s %s", n, t and t.cmd or "")
@@ -156,12 +166,14 @@ function M.run_sync(name, project)
     vim.cmd("silent! wall")
     notify("Running " .. name .. ": " .. task.cmd)
     local res = vim.system({ vim.o.shell, vim.o.shellcmdflag, task.cmd }, { cwd = task.cwd, env = task.env, text = true }):wait()
+    local problems = require("core.meteor.problems")
     if res.code ~= 0 then
-        -- Show what went wrong in the task's terminal
+        -- Show what went wrong in the task's terminal (which also fills the problems list)
         require("core.meteor.terminal").task(name, task)
         notify(name .. " failed (exit " .. res.code .. "), debugging cancelled", vim.log.levels.ERROR)
         return false
     end
+    problems.clear(name)
     return true
 end
 

@@ -55,7 +55,21 @@ function M.latest(on_done)
     end)
 end
 
+--- The newer release found by the last check, if any (for the start screen).
+function M.available()
+    local latest = read_state().latest
+    return latest and M.newer(latest, M.current) and latest or nil
+end
+
+--- Redraw the start screen if it's showing, so its "Update" entry appears.
+local function refresh_dashboard()
+    if _G.Snacks and Snacks.dashboard and vim.bo.filetype == "snacks_dashboard" then
+        pcall(Snacks.dashboard.update)
+    end
+end
+
 local function announce(latest)
+    refresh_dashboard()
     vim.notify(
         string.format("MeteorNvim %s is available (you have %s).\n:MeteorUpdate to install it, :MeteorChangelog to see what's new.", latest, M.current),
         vim.log.levels.INFO,
@@ -89,10 +103,68 @@ function M.check(force)
     end)
 end
 
---- Download the newest release and run *its* update.sh in a terminal, so the script is always current.
+local function sh(s) return vim.fn.shellescape(s) end
+
+--- How this install can be updated:
+---   "git"    the config is a clone of MeteorNvim: fast-forward it to the release tag, so the clone stays clean
+---   "script" download the release and run its update.sh (copies the core files, keeps lua/userconfig/)
+---   "lua"    the same as "script", done from Lua, where there's no sh (Windows)
+function M.method(config)
+    config = config or vim.fn.stdpath("config")
+    local git = vim.system({ "git", "-C", config, "remote", "get-url", "origin" }, { text = true }):wait()
+    local toplevel = vim.system({ "git", "-C", config, "rev-parse", "--show-toplevel" }, { text = true }):wait()
+    if git.code == 0 and git.stdout:lower():find("meteornvim/meteornvim", 1, true) and toplevel.code == 0
+        and vim.fs.normalize(vim.uv.fs_realpath(vim.trim(toplevel.stdout)) or "") == vim.fs.normalize(vim.uv.fs_realpath(config) or config) then
+        return "git"
+    end
+    return vim.fn.executable("sh") == 1 and "script" or "lua"
+end
+
+--- Copy a folder's contents into another (for the "lua" method).
+local function copy_tree(from, to)
+    vim.fn.mkdir(to, "p")
+    for name, type in vim.fs.dir(from) do
+        local a, b = vim.fs.joinpath(from, name), vim.fs.joinpath(to, name)
+        if type == "directory" then copy_tree(a, b) else assert(vim.uv.fs_copyfile(a, b)) end
+    end
+end
+
+--- Install the release cloned in src into config without a shell (what update.sh does).
+local function install_lua(src, config)
+    local backup = vim.fs.joinpath(config, ".meteor-backup", os.date("%Y%m%d-%H%M%S"))
+    vim.fn.mkdir(vim.fs.joinpath(backup, "lua"), "p")
+    for _, f in ipairs({ "init.lua", "update.sh", "CHANGELOG.md" }) do
+        local p = vim.fs.joinpath(config, f)
+        if vim.uv.fs_stat(p) then vim.uv.fs_copyfile(p, vim.fs.joinpath(backup, f)) end
+    end
+    for _, d in ipairs({ "core", "plugins", "meteor" }) do
+        local p = vim.fs.joinpath(config, "lua", d)
+        if vim.uv.fs_stat(p) then copy_tree(p, vim.fs.joinpath(backup, "lua", d)) end
+    end
+    for _, f in ipairs({ "init.lua", "CHANGELOG.md", "update.sh" }) do
+        local p = vim.fs.joinpath(src, f)
+        if vim.uv.fs_stat(p) then assert(vim.uv.fs_copyfile(p, vim.fs.joinpath(config, f))) end
+    end
+    for _, d in ipairs({ "core", "plugins", "meteor" }) do
+        vim.fn.delete(vim.fs.joinpath(config, "lua", d), "rf")
+        local p = vim.fs.joinpath(src, "lua", d)
+        if vim.uv.fs_stat(p) then copy_tree(p, vim.fs.joinpath(config, "lua", d)) end
+    end
+    if not vim.uv.fs_stat(vim.fs.joinpath(config, "settings.json")) then
+        vim.uv.fs_copyfile(vim.fs.joinpath(src, "settings.json"), vim.fs.joinpath(config, "settings.json"))
+    end
+    return backup
+end
+M.install_files = install_lua
+
+--- :MeteorUpdate (and "u" on the start screen): install the newest release into this config, wherever it is.
 function M.update()
     if vim.fn.executable("git") == 0 then
         return vim.notify(":MeteorUpdate needs git", vim.log.levels.ERROR, { title = "MeteorNvim" })
+    end
+    local config = vim.fn.stdpath("config")
+    if vim.fn.filewritable(config) ~= 2 then
+        return vim.notify("Can't write to " .. config .. ": update it the way you installed it", vim.log.levels.ERROR, { title = "MeteorNvim" })
     end
     M.latest(function(latest, err)
         if not latest then
@@ -101,16 +173,51 @@ function M.update()
         if not M.newer(latest, M.current) then
             return vim.notify("MeteorNvim " .. M.current .. " is up to date.", vim.log.levels.INFO, { title = "MeteorNvim" })
         end
+        local title = "Updating MeteorNvim to " .. latest
+        local method = M.method(config)
+        -- The child Neovim that syncs plugins must open this same config
+        local sync = string.format("nvim --headless %s +qa", sh("+Lazy! sync"))
+        local done = { "echo", "echo 'Restart Neovim to finish the update.'" }
+
+        if method == "git" then
+            local script = table.concat(vim.list_extend({
+                "cd " .. sh(config),
+                "git fetch --quiet --tags origin",
+                -- Fast-forward to the release, not to whatever main has since
+                "git merge --ff-only --quiet v" .. latest,
+                sync,
+            }, done), " && ")
+            script = script .. " || { echo; echo 'Couldn't fast-forward to the release (local commits or changes in MeteorNvim files?). Commit or stash them and run :MeteorUpdate again.'; }"
+            return require("core.meteor.terminal").float(script, { title = title })
+        end
+
         local tmp = vim.fn.tempname()
-        local config = vim.fn.stdpath("config")
-        local script = table.concat({
-            "set -e",
-            string.format("git clone --quiet --depth 1 --branch v%s %s %s", latest, M.repo, vim.fn.shellescape(tmp)),
-            string.format("sh %s/update.sh --from %s -y %s", vim.fn.shellescape(tmp), vim.fn.shellescape(tmp), vim.fn.shellescape(config)),
-            string.format("rm -rf %s", vim.fn.shellescape(tmp)),
-            "echo", "echo 'Restart Neovim to finish the update.'",
-        }, " && ")
-        require("core.meteor.terminal").float(script, { title = "Updating MeteorNvim to " .. latest })
+        if method == "script" then
+            local script = table.concat(vim.list_extend({
+                "set -e",
+                string.format("git -c advice.detachedHead=false clone --quiet --depth 1 --branch v%s %s %s", latest, M.repo, sh(tmp)),
+                string.format("sh %s/update.sh --from %s -y %s", sh(tmp), sh(tmp), sh(config)),
+                "rm -rf " .. sh(tmp),
+            }, done), " && ")
+            return require("core.meteor.terminal").float(script, { title = title })
+        end
+
+        -- No sh: clone, copy from Lua, then sync plugins here
+        vim.notify(title .. "…", vim.log.levels.INFO, { title = "MeteorNvim" })
+        vim.system({ "git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", "v" .. latest, M.repo, tmp }, { text = true }, function(res)
+            vim.schedule(function()
+                if res.code ~= 0 then
+                    return vim.notify("Download failed: " .. (res.stderr or ""), vim.log.levels.ERROR, { title = "MeteorNvim" })
+                end
+                local ok, backup = pcall(install_lua, tmp, config)
+                vim.fn.delete(tmp, "rf")
+                if not ok then
+                    return vim.notify("Update failed: " .. tostring(backup), vim.log.levels.ERROR, { title = "MeteorNvim" })
+                end
+                vim.notify("Installed MeteorNvim " .. latest .. " (backup in " .. backup .. "). Syncing plugins; restart Neovim when it's done.", vim.log.levels.INFO, { title = "MeteorNvim" })
+                require("lazy").sync({ wait = false })
+            end)
+        end)
     end)
 end
 

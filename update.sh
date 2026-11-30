@@ -6,7 +6,8 @@
 set -eu
 
 REPO_URL="https://github.com/MeteorNvim/MeteorNvim.git"
-NVIM_CONFIG_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+NVIM_CONFIG_PATH="$CONFIG_HOME/${NVIM_APPNAME:-nvim}"
 ASSUME_YES=no
 FROM_DIR=""
 
@@ -79,7 +80,20 @@ for dir in $CORE_DIRS; do
 done
 [ -f "$NVIM_CONFIG_PATH/settings.json" ] || cp "$SRC/settings.json" "$NVIM_CONFIG_PATH/"
 
-echo "Syncing plugins..."
-nvim --headless "+Lazy! sync" +qa
+# Sync the plugins of the config just updated: Neovim finds it through NVIM_APPNAME
+CONFIG_REAL="$(cd "$NVIM_CONFIG_PATH" && pwd -P)"
+case "$CONFIG_REAL" in
+    "$(cd "$CONFIG_HOME" 2>/dev/null && pwd -P)"/*) APPNAME="${CONFIG_REAL##*/}" ;;
+    *) APPNAME="" ;;
+esac
+if [ "$(cd "$CONFIG_HOME/${NVIM_APPNAME:-nvim}" 2>/dev/null && pwd -P)" = "$CONFIG_REAL" ]; then
+    APPNAME="${NVIM_APPNAME:-nvim}"
+fi
+if [ -n "$APPNAME" ] && command -v nvim >/dev/null 2>&1; then
+    echo "Syncing plugins..."
+    NVIM_APPNAME="$APPNAME" nvim --headless "+Lazy! sync" +qa
+else
+    echo "Open Neovim with this config and run :Lazy sync to update the plugins."
+fi
 
 echo "Finished updating MeteorNvim! Backup saved in $BACKUP_DIR"

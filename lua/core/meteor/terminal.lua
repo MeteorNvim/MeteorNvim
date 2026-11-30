@@ -101,6 +101,7 @@ local directions = { float = true, horizontal = true, vertical = true }
 --- @param task { cmd: string, cwd: string, env?: table<string,string>, terminal?: string }
 function M.task(name, task)
     if tasks[name] then tasks[name]:shutdown() end
+    local output = {}
     local direction = task.terminal or vim.g.meteor_task_terminal or "float"
     if not directions[direction] then direction = "float" end
     tasks[name] = Terminal():new({
@@ -113,6 +114,16 @@ function M.task(name, task)
         display_name = string.format(" %s: %s ", name, task.cmd),
         float_opts = { title_pos = "center" },
         on_open = function() vim.cmd("stopinsert") end,
+        on_stdout = function(_, _, data)
+            if #output < 20000 then output[#output + 1] = table.concat(data, "\n") end
+        end,
+        on_exit = function(term, _, code)
+            vim.schedule(function()
+                if tasks[name] ~= term then return end -- replaced by a new run
+                local problems = require("core.meteor.problems")
+                if code == 0 then problems.clear(name) else problems.report(name, table.concat(output), task.cwd) end
+            end)
+        end,
     })
     last_task = tasks[name]
     local size = direction == "horizontal" and math.floor(vim.o.lines * 0.3)

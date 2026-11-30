@@ -28,15 +28,33 @@ end
 ---------------------------------------------------------------------------
 
 -- lspconfig names of the servers in :MeteorLanguages. vue_ls is left out: its config points into Mason's folders.
+-- Also servers that come with their language's toolchain rather than Mason (dartls, sourcekit, hls, ocamllsp...).
 local servers = {
     "clangd", "cssls", "gopls", "html", "emmet_language_server", "tailwindcss", "jdtls", "vtsls", "eslint",
     "jsonls", "yamlls", "lua_ls", "pyright", "ruff", "rust_analyzer", "zls",
+    "bashls", "omnisharp", "dockerls", "docker_compose_language_service", "kotlin_lsp", "texlab", "marksman",
+    "nil_ls", "ocamllsp", "intelephense", "ruby_lsp", "sqls", "svelte", "terraformls", "taplo", "lemminx",
+    "dartls", "sourcekit", "hls", "elixirls",
+}
+
+-- Servers whose cmd is a function (or has no default): the binary to look for
+local bins = { ruby_lsp = "ruby-lsp", svelte = "svelteserver", elixirls = "elixir-ls", omnisharp = "OmniSharp" }
+
+-- Changes when enabled from PATH: sourcekit-lsp ships with Xcode and would also attach to C/C++ next to clangd
+local overrides = {
+    sourcekit = { filetypes = { "swift" } },
+    elixirls = { cmd = { "elixir-ls" } },
 }
 
 -- Binaries that may exist without working (rustup installs a rust-analyzer proxy even without the component)
 local lsp_verify = { rust_analyzer = { "rust-analyzer", "--version" } }
 
 local function server_bin(name)
+    if bins[name] then
+        -- OmniSharp is also installed lowercase
+        if name == "omnisharp" and not has("OmniSharp") then return "omnisharp" end
+        return bins[name]
+    end
     local ok, config = pcall(function() return vim.lsp.config[name] end)
     if ok and config and type(config.cmd) == "table" then return config.cmd[1] end
 end
@@ -51,6 +69,7 @@ function M.setup_lsp()
         if bin and has(bin) and not in_mason(bin) then
             local function enable()
                 M.lsp_found[name] = vim.fn.exepath(bin)
+                if overrides[name] then vim.lsp.config(name, overrides[name]) end
                 vim.lsp.enable(name)
             end
             if lsp_verify[name] then
