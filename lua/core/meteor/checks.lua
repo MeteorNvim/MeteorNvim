@@ -80,6 +80,27 @@ function M.check()
     h.start("Optional tools")
     want("lazygit", "Space g opens it in a float", "https://github.com/jesseduffield/lazygit")
 
+    h.start("Tools outside Mason")
+    if vim.g.meteor_system_tools == false then
+        h.info("Detection turned off (vim.g.meteor_system_tools = false)")
+    else
+        local system = require("core.meteor.system")
+        local any = false
+        for name, path in pairs(system.lsp_found) do
+            h.ok(string.format("Language server `%s`: %s", name, path)); any = true
+        end
+        if package.loaded["dap"] then
+            for name, what in pairs(system.dap_found) do
+                h.ok(string.format("Debug adapter `%s`: %s", name, what)); any = true
+            end
+        else
+            h.info("Debug adapters are detected when the debugger first loads (F5)")
+        end
+        if not any then
+            h.info("None in use. Language servers and debuggers in your PATH are used when Mason doesn't have them")
+        end
+    end
+
     h.start("Project")
     local project = require("core.meteor.project").get()
     h.info("Root: " .. project.root)

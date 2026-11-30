@@ -44,6 +44,8 @@ Plugins are installed automatically on first launch. Then:
 - `:checkhealth meteor` checks that everything MeteorNvim needs is installed.
 - `:MeteorLanguages` installs the language servers, formatters and debuggers for the languages you pick.
 
+Mason not available on your system? Language servers and debuggers in your `PATH` (from your package manager, `pip`, `rustup`…) are used by themselves, including `lldb-dap` and GDB 14+ for C, C++, Rust and Zig. See [Language Servers](https://meteornvim.github.io/MeteorDocs/editor/lsp#without-mason) and [Debugging](https://meteornvim.github.io/MeteorDocs/editor/debugging#without-mason).
+
 ## Updating
 
 MeteorNvim tells you when a new release is out. Run `:MeteorUpdate` to install it (your `lua/userconfig/` and `settings.json` are kept) and `:MeteorChangelog` to see what changed. From a shell: `~/.config/nvim/update.sh`.

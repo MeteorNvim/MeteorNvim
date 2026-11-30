@@ -1,5 +1,7 @@
 -- Debugger: nvim-dap + dap-ui. Adapters are installed with Mason (:MeteorLanguages or :MasonInstall codelldb...)
 -- and set up by mason-nvim-dap, which also adds default configurations per language.
+-- Debuggers installed outside Mason (codelldb, dlv, debugpy, lldb-dap, gdb 14+) are picked up from PATH
+-- by core.meteor.system.
 local dap = require("dap")
 local dapui = require("dapui")
 local project = require("core.meteor.project")
@@ -8,6 +10,7 @@ require("mason-nvim-dap").setup({
     automatic_installation = false,
     handlers = {}, -- default setup for every installed adapter
 })
+require("core.meteor.system").setup_dap()
 
 dapui.setup()
 

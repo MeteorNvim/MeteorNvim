@@ -2,6 +2,16 @@
 
 What's new in each MeteorNvim release. Run `:MeteorUpdate` to update, `:MeteorChangelog` to read this inside Neovim.
 
+## Unreleased
+
+### Added
+
+- **Tools outside Mason.** Language servers and debuggers installed with your package manager, `pip`, `rustup` or by hand are used when they're in your `PATH`, for platforms Mason doesn't cover or if you prefer your system's packages. C, C++, Rust and Zig can debug with `lldb-dap` or GDB 14+ when codelldb isn't installed, with the same configurations. `:checkhealth meteor` lists what it found. Turn it off with `vim.g.meteor_system_tools = false`.
+
+### Fixed
+
+- Debugging JavaScript and TypeScript: the `pwa-node` adapter wasn't set up, even with `js-debug-adapter` installed from Mason.
+
 ## 2.1.0
 
 MeteorNvim now works like an IDE out of the box: run, build, test and debug your project with one key.

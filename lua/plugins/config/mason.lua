@@ -102,3 +102,6 @@ vim.lsp.config(
 -- mason-lspconfig (v2) hace vim.lsp.enable() de los servers instalados con Mason
 -- (mason.setup() se llama desde su propio spec en lua/plugins/lsp.lua)
 mason_lspconfig.setup({automatic_enable = true})
+
+-- Servers installed outside Mason (system packages, rustup...) found in PATH
+require("core.meteor.system").setup_lsp()
